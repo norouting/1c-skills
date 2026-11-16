@@ -5,7 +5,7 @@ author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:8dedd9305e6dfcdb9fb7d5f7496d4148bd32faeeb8f1a3faa026e39d3cdc6e09
-  LICENSE: sha256:a41f699235476e2c26f242bc75efb3bf2bc7ab8bd4e65a7b75a161aa534c99ed
+  LICENSE: sha256:ae1f66d5611640d8ecf5bdef6cdb72de57750a43f99596a3e9f9c50fe0f4dfa4
   SKILL.md: sha256:c372a2482b9d565f12c54f374993a4d79cb0561e9e6552a58d36f65d62192824
   modes/simple/clarify.md: sha256:83cf02d614a9f8c1d411690eb2dad32d7e784f278c1cf12b74a4f64eb7333ca2
   modes/simple/solve.md: sha256:75568ec1c3f54aa4bc1a9f59e9734b05698b5b9c0e8106a647c69912f0e2d4b7

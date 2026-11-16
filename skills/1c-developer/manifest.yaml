@@ -5,7 +5,7 @@ author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:12ac0da979cb5b178f87d24e30494b2dbb88ecfc727f46008e550dc006fcaf40
-  LICENSE: sha256:a41f699235476e2c26f242bc75efb3bf2bc7ab8bd4e65a7b75a161aa534c99ed
+  LICENSE: sha256:ae1f66d5611640d8ecf5bdef6cdb72de57750a43f99596a3e9f9c50fe0f4dfa4
   SKILL.md: sha256:cabff74ed6d1243168644545f7b9c8fd89d4b24342d89f3ab2d63da2b7c369be
   scripts/cfg.py: sha256:793a639d666222797db896c4b176408b322f3935dc735b55440c15f79167be92
   scripts/check.py: sha256:bb32e17cb50b4a71d42f1c1fd0cbb6522cbdf3e459da1d8679378e3d829a5e0f
