@@ -57,6 +57,13 @@
 файл подписи – `manifest.sig` рядом с манифестом; после подписи архив пакета и его отпечаток в карточке
 пересобираются.
 
+## Авторы
+
+Первые контрибьюторы:
+
+- Никита Танцура ([@norouting](https://github.com/norouting))
+- Артём Спорыхин ([@artemsporykhin](https://github.com/artemsporykhin))
+
 ## Лицензии компонентов
 
 Библиотека шагов `1c-vanessa-tests/scripts/va_steps.json` собрана из исходников
