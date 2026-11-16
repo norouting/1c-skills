@@ -46,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.2.0/1c-vanessa-tests-0.2.0.tar.gz"
-  sha256: "sha256:dec97867acf0692dc8da45fad954a1cf919bfe5cf8575bde938f8e8d820df273"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.2.1/1c-vanessa-tests-0.2.1.tar.gz"
+  sha256: "sha256:16f9270cae0229422f121e281a0eed3bdf6ea94f38df4af1b4f0b1476f76f418"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.2.0"
+  - version: "0.2.1"
     date: "2026-11-17"
     changes: "первая версия"
     rights_wider: false

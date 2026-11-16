@@ -43,14 +43,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.2.0/1c-tech-solution-0.2.0.tar.gz"
-  sha256: "sha256:b6b1cf4ba9f7f6410a77276e56e736a82bb0e375add5af5896251ad267279370"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.2.1/1c-tech-solution-0.2.1.tar.gz"
+  sha256: "sha256:cfa5ded5b7ad9b9981c114064b7bdb319dac0f8ce1cc1f0d4cee00117a83000e"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.2.0"
+  - version: "0.2.1"
     date: "2026-11-17"
     changes: "первая версия"
     rights_wider: false
