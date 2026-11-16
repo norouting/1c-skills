@@ -1,0 +1,8 @@
+v: 1
+id: 1yes/1c-developer
+version: 0.1.0
+connections: []
+files:
+  SKILL.md: sha256:d0276d592db8a28aa6eb7d95cc45f4ef3ad89fc0f0a883535d1d2d1167506c95
+  scripts/cfg.py: sha256:71fcbb7d2e607f060ee9eb03756449d789b56ad74f3a997218c07b687e130374
+  scripts/check.py: sha256:c56b9ad4298513b8d2f30beaedfb21883a68cb16a6dfe6022350cbeffce5fe7a

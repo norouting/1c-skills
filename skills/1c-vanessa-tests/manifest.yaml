@@ -1,0 +1,10 @@
+v: 1
+id: 1yes/1c-vanessa-tests
+version: 0.1.0
+connections: []
+files:
+  NOTICE.md: sha256:f5155ed8ed3aa345b5158e6764cc83c1460658f6900dfbcba654c37238884a08
+  SKILL.md: sha256:48e0dbef3d6febe7356aefbb27fb8cc5c142a6347187e90372e71a369a74821b
+  scripts/cfg.py: sha256:71fcbb7d2e607f060ee9eb03756449d789b56ad74f3a997218c07b687e130374
+  scripts/steps.py: sha256:6efc136562291949ed1bcd01389ff1d9a708096d592fe8203e06c65633c9e884
+  scripts/va_steps.json: sha256:d5adc63627bd145d4c2c9df76bc96cdcd45925f5e528255dc98672b4ccaca8f7
