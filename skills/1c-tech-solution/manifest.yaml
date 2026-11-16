@@ -3,14 +3,14 @@ id: 1yes/1c-tech-solution
 version: 0.1.0
 connections: []
 files:
-  SKILL.md: sha256:f55d96abab848bc84202bc7a15e783f3e67e0cde7308fd41b7e205cee033a76b
+  SKILL.md: sha256:c11be7ecf25e8a971ad22b58c1f783aac3c9616f385e0a419312f66a4c7096ea
   modes/simple/solve.md: sha256:75568ec1c3f54aa4bc1a9f59e9734b05698b5b9c0e8106a647c69912f0e2d4b7
   scripts/cfg.py: sha256:71fcbb7d2e607f060ee9eb03756449d789b56ad74f3a997218c07b687e130374
-  scripts/evidence_markup.py: sha256:a71db257bf5a3507395c4780556d8b7d0c93ddaa751022ee35ef0cf866c28aaa
-  scripts/task.py: sha256:8bf000953fd0b7d4a882eac43c2a63b6423a846872fb9716044afde9c53ea145
+  scripts/evidence_markup.py: sha256:a438c5dd9a8855553ea7a4c67c10037d78a0f220a6aa537f8bd5ef767e86b714
+  scripts/task.py: sha256:bdf1b4eda50ba6fb20e4a17c4cc72dea8505fba4df7c4bef9e5cb4305fcf038a
   selfcheck/fix.md: sha256:642f0ea0eea084ef8bdac1d8ff51b540cb065f275260a9011fd01838cebeec12
-  selfcheck/scout.md: sha256:c881c1a12fa38796c375288b3f10e2602cdf350bacac4002e0523912704ef15f
-  stages/1c-tech-solution/SKILL.md: sha256:62f4f8245a2261a79557539a17dc240a81848aa099d26cd029274d8a87bab03e
+  selfcheck/scout.md: sha256:cfe52c9c933b069811ba2c1dbe782a2a0f7d0d3cd46f7eb81823d616f89a19bf
+  stages/1c-tech-solution/SKILL.md: sha256:ccb0b3e264a72d7c5a26765704dbf56d07689b27944a608f5b0d14d5eff4575e
   stages/1c-tech-solution/scripts/update_result.py: sha256:cad72a761657f36e9f1274b97257921ad711c91dc8abca8015962c414933b3dd
   stages/1c-tech-solution-refine/SKILL.md: sha256:93b7ee6205b72e9fa7527d0d1bf8ecf25e86e65c20bc04a7aba3104ed16ce8e8
   stages/1c-tech-solution-refine/scripts/embed_comments.py: sha256:787ddac1b6d1fbbbf96b7ebe87b89b0fd61bc1714eae6f932e227e09718523c1

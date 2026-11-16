@@ -1,11 +1,10 @@
-"""Папка задачи «Аналитика 1С»: завести, собрать задание этапа, выбрать вариант решения, собрать документы.
+"""Папка задачи технического решения 1С: завести, собрать задание этапа, выбрать вариант решения, собрать документы.
 
-python3 task.py init <папка> --repository <id> --title <название> --requirement <файл|-> [--mode <режим>]
-                     [--source-repository <id>] [--sources <каталог выгрузки конфигурации на диске>]
+python3 task.py init <папка> --sources <каталог выгрузки конфигурации> --title <название> --requirement <файл|->
+                     [--mode simple]
 python3 task.py prompt <папка> <этап>      задание этапа и путь его инструкции (stages/<имя>/SKILL.md)
 python3 task.py select <папка> <номер>     оставить один вариант решения (с 1)
 python3 task.py render <папка>             SOLUTION.md – решение для человека из DRAFT.json
-python3 task.py business <папка>           BUSINESS_DOC.md – описание для бизнеса из business_doc/work/BUSINESS_DOC.json
 python3 task.py selfcheck <папка> [--zones N]  самопроверка решения: зоны и задания разведчиков в selfcheck/
 python3 task.py findings <папка>           замечания разведчиков → selfcheck/FINDINGS.json для правки
 python3 task.py verify <папка>             после правки: опровергнутое ушло из решения, SOLUTION.md пересобран
@@ -818,11 +817,12 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
     p.add_argument("folder", type=Path)
-    p.add_argument("--repository", required=not LOCAL)
+    hide = {"help": argparse.SUPPRESS} if LOCAL else {}
+    p.add_argument("--repository", required=not LOCAL, **hide)
     p.add_argument("--title", required=True)
     p.add_argument("--requirement", required=True)
-    p.add_argument("--mode", choices=MODES, default="current")
-    p.add_argument("--source-repository")
+    p.add_argument("--mode", choices=("current", "simple") if LOCAL else MODES, default="current")
+    p.add_argument("--source-repository", **hide)
     p.add_argument("--sources", type=Path)
     p = sub.add_parser("prompt")
     p.add_argument("folder", type=Path)
@@ -832,8 +832,9 @@ def main() -> None:
     p.add_argument("number", type=int)
     p = sub.add_parser("render")
     p.add_argument("folder", type=Path)
-    p = sub.add_parser("business")
-    p.add_argument("folder", type=Path)
+    if not LOCAL:
+        p = sub.add_parser("business")
+        p.add_argument("folder", type=Path)
     p = sub.add_parser("selfcheck")
     p.add_argument("folder", type=Path)
     p.add_argument("--zones", type=int, default=ZONE_MAX)
