@@ -1,0 +1,59 @@
+v: 1
+id: "1yes/1c-vanessa-tests"
+title: "Тесты Vanessa Automation для 1С"
+summary: "Сценарий тестирования по конфигурации и автотест .feature для Vanessa Automation с шагами, сверенными с её библиотекой."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "closed"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "LicenseRef-OAF-Proprietary-1.0"
+  components:
+    - name: "Vanessa Automation – библиотека шагов (scripts/va_steps.json)"
+      license: "BSD-3-Clause"
+      note: "https://github.com/Pr-Mex/vanessa-automation"
+rights:
+  takes:
+    - "задача, решение или правка"
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+  calls: []
+  models: []
+  keeps: "файлы сценария и автотеста в рабочей папке человека; никуда не отправляет"
+  requires:
+    - "чтение каталога выгрузки"
+    - "запись в рабочую папку"
+    - "запуск python3"
+classes:
+  func:
+    - "20812"
+    - "20814"
+  work:
+    - "test"
+  sys:
+    - "1c"
+  role:
+    - "2519"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.1.0/1c-vanessa-tests-0.1.0.tar.gz"
+  sha256: "sha256:d9f02d234eb7cf3fe29fc844ac8ecaaa9252bc40a819d95e1e7b3406eb9ad023"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.1.0"
+    date: "2026-11-16"
+    changes: "первая версия"
+    rights_wider: false

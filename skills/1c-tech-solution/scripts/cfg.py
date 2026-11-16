@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """Чтение выгрузки конфигурации 1С в файлы (формат конфигуратора: Configuration.xml в корне) без базы и без сети.
 
 python3 cfg.py <корень выгрузки> objects [--type Document] [--name часть,часть] [--subsystem Продажи]

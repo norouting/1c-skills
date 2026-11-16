@@ -1,0 +1,56 @@
+v: 1
+id: "1yes/1c-tech-solution"
+title: "Техническое решение 1С"
+summary: "Уточняющие вопросы, техническое решение в вариантах с основаниями из метаданных и кода, самопроверка по коду, подсказки, обходной путь и настройка без доработки – по выгрузке конфигурации человека."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "closed"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "LicenseRef-OAF-Proprietary-1.0"
+rights:
+  takes:
+    - "текст требования и вложения человека"
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+  calls: []
+  models: []
+  keeps: "папку задачи в рабочей папке человека, пока он её не удалит; вне неё ничего не хранит и никуда не отправляет"
+  requires:
+    - "чтение каталога выгрузки"
+    - "запись в рабочую папку"
+    - "запуск python3"
+classes:
+  func:
+    - "20810"
+    - "20811"
+  work:
+    - "analyze"
+    - "design"
+  sys:
+    - "1c"
+  role:
+    - "2511"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.1.0/1c-tech-solution-0.1.0.tar.gz"
+  sha256: "sha256:99c080df8ed757bc3df48307efc96e2786a5ca4239e005ff2990a2f5235009eb"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.1.0"
+    date: "2026-11-16"
+    changes: "первая версия"
+    rights_wider: false

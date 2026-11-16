@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """Папка задачи технического решения 1С: завести, собрать задание этапа, выбрать вариант решения, собрать документы.
 
 python3 task.py init <папка> --sources <каталог выгрузки конфигурации> --title <название> --requirement <файл|->
@@ -26,14 +27,18 @@ from evidence_markup import extract, humanize_text, publish, strip  # noqa: E402
 SKILL_DIR = Path(__file__).resolve().parent.parent
 MODES = ("current", "simple", "transfer", "upgrade", "integration", "integration_side")
 STAGES = {
+    "clarify": ("1c-clarify-requirement", "Подготовь уточняющие вопросы по требованию."),
     "solve": ("1c-tech-solution", "Подготовь техническое решение."),
     "refine": ("1c-tech-solution-refine", "Доработай техническое решение по комментариям."),
+    "hints": ("1c-solution-hints", "Подбери подсказки к техническому решению."),
+    "nogap": ("1c-no-gap-description", "Подготовь описание настройки стандартного функционала."),
+    "workaround": ("1c-workaround", "Найди обходной путь без доработки или с минимальной."),
 }
 MODE_FILE = {"refine": "solve"}
 # Сборка без инструментов конфигурации: конфигурация задачи – только
 # выгрузка на диске (--sources обязателен, --repository не нужен), метаданные – скриптом scripts/cfg.py рядом.
 LOCAL = True
-LOCAL_STAGES = ("solve", "refine")
+LOCAL_STAGES = ("solve", "refine", "clarify", "hints", "workaround", "nogap")
 LISTING_LIMIT = 120
 PART_MARKERS = {"gap": "**[gap]**", "standard": "**[standard]**"}
 

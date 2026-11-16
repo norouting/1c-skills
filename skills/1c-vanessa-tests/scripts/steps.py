@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """Шаги библиотеки Vanessa Automation: поиск формулировок и проверка файла .feature.
 
 python3 steps.py find                       основные шаги теста документа – начни с них

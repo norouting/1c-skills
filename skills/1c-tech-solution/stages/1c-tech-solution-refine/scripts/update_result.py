@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """
 Обновляет result-solve.json в папке задачи.
 Использование: python update_result.py <path_to_gap_dir> <solution_count>

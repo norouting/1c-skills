@@ -1,0 +1,55 @@
+v: 1
+id: "1yes/1c-developer"
+title: "Разработчик 1С"
+summary: "Доработка конфигурации 1С или расширения в её git-репо со статической проверкой правки: что 1С не загрузит, не скомпилирует или на чём упадёт; итог – что сделано, что ещё меняется, что проверить в базе."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "closed"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "LicenseRef-OAF-Proprietary-1.0"
+rights:
+  takes:
+    - "задача или техническое решение"
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека в git-репо"
+  calls: []
+  models: []
+  keeps: "правку в ветке репо конфигурации человека и файл итога; никуда не отправляет"
+  requires:
+    - "чтение и запись в репо конфигурации"
+    - "git: ветка и коммит"
+    - "запуск python3"
+classes:
+  func:
+    - "20812"
+  work:
+    - "develop"
+  sys:
+    - "1c"
+  role:
+    - "2512"
+    - "2514"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.1.0/1c-developer-0.1.0.tar.gz"
+  sha256: "sha256:56ab04217f5a79c34f5d035d9733358a7c3cb53254cea122e164a35edf54fbe7"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.1.0"
+    date: "2026-11-16"
+    changes: "первая версия"
+    rights_wider: false

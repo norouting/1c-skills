@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """Проверка правки выгрузки конфигурации 1С без платформы: то, на чём 1С не загрузит конфигурацию или расширение,
 не скомпилирует модуль или молча потеряет обработчик.
 
@@ -9,9 +10,12 @@ python3 check.py <корень выгрузки> <файл> [<файл> ...]   �
 Проверяет: XML читается; уникальные имена реквизитов и uuid; новые объекты есть в Configuration.xml, а записи
 Configuration.xml – файлами; типы, движения, ввод на основании и состав ссылаются на существующие объекты;
 обработчики событий и команд формы и подписок есть в модулях; парность Процедура/КонецПроцедуры, #Область,
-#Если, #Вставка, #Удаление; аннотации расширения – только &Перед, &После, &Вместо, &ИзменениеИКонтроль;
-вызовы ОбщийМодуль.Метод( из изменённого кода – метод есть и экспортный. Это не компиляция платформой: что
-проверка не видит (типы выражений, запросы, логика), проверяется в базе. Нужен Python 3.9+ и git для --git.
+#Если, #Вставка, #Удаление; аннотации расширения – только &Перед, &После, &Вместо, &ИзменениеИКонтроль, и &Перед и
+&После – не над функцией. В изменённых строках кода: вызов ОбщийМодуль.Метод( – метод есть и экспортный; менеджер
+Справочники.Имя, Документы.Имя, РегистрыСведений.Имя... – объект есть; Перечисления.Имя.Значение,
+ПредопределенноеЗначение("...") и ЗНАЧЕНИЕ(...) в запросах – значение перечисления или предопределённый элемент есть.
+Это не компиляция платформой: что проверка не видит (типы выражений, запросы целиком, логика), проверяется в базе.
+Нужен Python 3.9+ и git для --git.
 """
 from __future__ import annotations
 
@@ -33,6 +37,31 @@ HOOKS = {"перед", "после", "вместо", "изменениеикон
 PAIRS = (("#область", "#конецобласти"), ("#если", "#конецесли"), ("#вставка", "#конецвставки"),
          ("#удаление", "#конецудаления"), ("#region", "#endregion"), ("#if", "#endif"))
 CALL = re.compile(r"(?<![\wА-Яа-яЁё.])([\wА-Яа-яЁё]+)\.([\wА-Яа-яЁё]+)\s*\(")
+W = r"[\wА-Яа-яЁё]"
+# менеджеры объектов в коде: Справочники.Имя -> Catalog
+MANAGERS = {
+    "Справочники": "Catalog", "Документы": "Document", "Перечисления": "Enum", "РегистрыСведений": "InformationRegister",
+    "РегистрыНакопления": "AccumulationRegister", "РегистрыБухгалтерии": "AccountingRegister",
+    "РегистрыРасчета": "CalculationRegister", "ПланыВидовХарактеристик": "ChartOfCharacteristicTypes",
+    "ПланыСчетов": "ChartOfAccounts", "ПланыВидовРасчета": "ChartOfCalculationTypes", "ПланыОбмена": "ExchangePlan",
+    "БизнесПроцессы": "BusinessProcess", "Задачи": "Task", "Обработки": "DataProcessor", "Отчеты": "Report",
+    "Константы": "Constant", "ЖурналыДокументов": "DocumentJournal", "ХранилищаНастроек": "SettingsStorage",
+    "Catalogs": "Catalog", "Documents": "Document", "Enums": "Enum", "InformationRegisters": "InformationRegister",
+    "AccumulationRegisters": "AccumulationRegister", "AccountingRegisters": "AccountingRegister",
+    "ChartsOfCharacteristicTypes": "ChartOfCharacteristicTypes", "ChartsOfAccounts": "ChartOfAccounts",
+    "ExchangePlans": "ExchangePlan", "BusinessProcesses": "BusinessProcess", "Tasks": "Task",
+    "DataProcessors": "DataProcessor", "Reports": "Report", "Constants": "Constant",
+}
+MANAGER_REF = re.compile(rf"(?<!{W}|\.)({'|'.join(MANAGERS)})\.({W}+)(?:\.({W}+))?(\s*\()?")
+# ПредопределенноеЗначение("Перечисление.Имя.Значение") и ЗНАЧЕНИЕ(Справочник.Имя.Элемент) в тексте запроса
+PREDEFINED_REF = re.compile(rf"(?:ПредопределенноеЗначение|PredefinedValue)\(\s*\"({W}+)\.({W}+)\.({W}+)\"\s*\)"
+                            rf"|(?<!{W})(?:ЗНАЧЕНИЕ|VALUE)\(\s*({W}+)\.({W}+)\.({W}+)\s*\)", re.I)
+# виды с предопределёнными: ед. число в запросах и ПредопределенноеЗначение -> вид
+PREDEFINED_KINDS = {"перечисление": "Enum", "справочник": "Catalog", "планвидовхарактеристик": "ChartOfCharacteristicTypes",
+                    "плансчетов": "ChartOfAccounts", "планвидоврасчета": "ChartOfCalculationTypes",
+                    "enum": "Enum", "catalog": "Catalog", "chartofcharacteristictypes": "ChartOfCharacteristicTypes",
+                    "chartofaccounts": "ChartOfAccounts", "chartofcalculationtypes": "ChartOfCalculationTypes"}
+EMPTY_REF = {"пустаяссылка", "emptyref"}
 
 
 class Checker:
@@ -42,7 +71,9 @@ class Checker:
         self.names = {f"{k}.{n}" for k, n in dump.children()}
         if main:
             self.names |= {f"{k}.{n}" for k, n in main.children()}
+        self.lower = {n.lower(): n for n in self.names}  # 1С не различает регистр имён
         self._procs: dict[Path, dict[str, bool]] = {}
+        self._values: dict[str, set[str] | None] = {}
 
     def say(self, path: Path | str, message: str) -> None:
         where = self.d.rel(path) if isinstance(path, Path) else path
@@ -50,7 +81,7 @@ class Checker:
 
     def exists(self, full: str) -> bool:
         kind = full.split(".", 1)[0]
-        return full in self.names or kind not in DIRS
+        return full in self.names or full.lower() in self.lower or kind not in DIRS
 
     def procs(self, module: Path) -> dict[str, bool]:
         """Процедуры модуля: имя (в нижнем регистре) -> экспортная."""
@@ -84,6 +115,69 @@ class Checker:
 
     def module_declared(self, name: str) -> bool:
         return any(d is not None and (d.root / "CommonModules" / f"{name}.xml").is_file() for d in (self.d, self.main))
+
+    def values(self, kind: str, name: str) -> set[str] | None:
+        """Значения перечисления или имена предопределённых элементов (в нижнем регистре); None – проверить нечем
+        (объекта в выгрузке нет: заимствованный без основной конфигурации, выгрузка неполная)."""
+        key = self.lower.get(f"{kind}.{name}".lower(), f"{kind}.{name}")
+        name = key.split(".", 1)[1]
+        if key not in self._values:
+            found: set[str] | None = None
+            for d in (self.d, self.main):
+                if d is None:
+                    continue
+                xml = d.root / DIRS[kind] / f"{name}.xml"
+                if not xml.is_file():
+                    continue
+                raw = xml.read_text(encoding="utf-8-sig", errors="replace")
+                if "<ObjectBelonging>Adopted</ObjectBelonging>" in raw and d is self.d and self.main is None:
+                    continue  # заимствованный в расширение: состав – в основной конфигурации
+                names: set[str] = set()
+                if kind == "Enum":
+                    names = {n.lower() for n in re.findall(r"<EnumValue[^>]*>\s*<Properties>\s*<Name>([^<]+)</Name>",
+                                                           raw)}
+                else:
+                    # нет Predefined.xml – проверить нечем: выгрузка бывает неполной, без каталогов Ext
+                    pre = d.root / DIRS[kind] / name / "Ext" / "Predefined.xml"
+                    if not pre.is_file():
+                        continue
+                    names = {n.lower() for n in re.findall(r"<Name>([^<]+)</Name>",
+                                                           pre.read_text(encoding="utf-8-sig", errors="replace"))}
+                found = (found or set()) | names
+            self._values[key] = found
+        return self._values[key]
+
+    def check_value(self, path: Path, number: int, kind: str, name: str, value: str, shown: str) -> None:
+        if not self.exists(f"{kind}.{name}"):
+            self.say(path, f"строка {number}: {shown} – объекта {kind}.{name} нет в конфигурации")
+            return
+        if value.lower() in EMPTY_REF:
+            return
+        known = self.values(kind, name)
+        if known is not None and value.lower() not in known:
+            what = "значения" if kind == "Enum" else "предопределённого элемента"
+            self.say(path, f"строка {number}: {shown} – {what} {value} у {kind}.{name} нет")
+
+    def check_refs(self, path: Path, number: int, code: str, local: set[str]) -> None:
+        """Менеджеры объектов, значения перечислений и предопределённые элементы в строке кода."""
+        if not code.lstrip().startswith("|"):  # текст запроса в строке – только ЗНАЧЕНИЕ() ниже
+            bare = re.sub(r'"[^"\n]*"?', '""', code)
+            for manager, name, value, call in MANAGER_REF.findall(bare):
+                if manager.lower() in local:
+                    continue  # переменная модуля с тем же именем
+                kind = MANAGERS[manager]
+                if call and not value:
+                    continue  # метод коллекции менеджеров: Документы.ТипВсеСсылки()
+                if not self.exists(f"{kind}.{name}"):
+                    self.say(path, f"строка {number}: {manager}.{name} – объекта {kind}.{name} нет в конфигурации")
+                elif kind == "Enum" and value and not call:
+                    self.check_value(path, number, kind, name, value, f"{manager}.{name}.{value}")
+        for m in PREDEFINED_REF.finditer(code):
+            kind_word, name, value = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5),
+                                                                                                m.group(6))
+            kind = PREDEFINED_KINDS.get(kind_word.lower())
+            if kind:
+                self.check_value(path, number, kind, name, value, m.group(0).strip())
 
     # --- XML
     def check_xml(self, path: Path) -> None:
@@ -211,13 +305,24 @@ class Checker:
 
     # --- BSL
     def check_bsl(self, path: Path, changed_lines: set[int] | None) -> None:
-        lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+        source = path.read_text(encoding="utf-8-sig", errors="replace")
+        lines = source.splitlines()
         stack: list[tuple[str, int]] = []
         open_proc = 0
+        hook = 0  # строка аннотации &Перед/&После, ждущей своё объявление
+        # имена менеджеров, занятые переменными и параметрами модуля: «Документы = ...», «Перем Задачи»
+        local = {w.lower() for w in MANAGERS
+                 if re.search(rf"(?<!{W}|\.){w}\s*=(?!=)|\bПерем\b[^;]*(?<!{W}){w}(?!{W})|"
+                              rf"(?:Процедура|Функция|Procedure|Function)\s+{W}+\s*\([^)]*(?<!{W}){w}(?!{W})",
+                              source, re.I)}
         for number, raw in enumerate(lines, 1):
             line = raw.split("//", 1)[0].strip() if '"' not in raw else raw.strip()
             low = line.lower()
             if PROC.match(raw):
+                if hook and PROC.match(raw).group(1).lower() in ("функция", "function"):
+                    self.say(path, f"строка {hook}: &Перед и &После – только над процедурой; функцию расширения "
+                                   "перехватывают &Вместо (с ПродолжитьВызов) или &ИзменениеИКонтроль")
+                hook = 0
                 if open_proc:
                     self.say(path, f"строка {number}: новая процедура, а процедура со строки {open_proc} не закрыта")
                 open_proc = number
@@ -236,6 +341,8 @@ class Checker:
                         self.say(path, f"строка {number}: {line.split()[0]} без пары")
             if low.startswith("&"):
                 word = re.sub(r"[^\wа-яё]", "", low.split("(")[0])
+                if word in ("перед", "после", "before", "after"):
+                    hook = number
                 if "(" in low and word not in HOOKS:
                     self.say(path, f"строка {number}: аннотации {line.split('(')[0]} нет в платформе – только "
                                    "&Перед, &После, &Вместо (обернуть вызов – &Вместо с ПродолжитьВызов), "
@@ -243,8 +350,11 @@ class Checker:
                 elif "(" not in low and word not in DIRECTIVES:
                     self.say(path, f"строка {number}: директивы {line} нет в платформе")
             if changed_lines is None or number in changed_lines:
-                code = raw.split("//", 1)[0]
-                for module, method in CALL.findall(code):
+                code = raw.split("//", 1)[0] if '"' not in raw else re.sub(r'//[^"]*$', "", raw)
+                self.check_refs(path, number, code, local)
+                # вызовы – вне строк: текст для Выполнить() и запросы не компилируются
+                bare = "" if code.lstrip().startswith("|") else re.sub(r'"[^"\n]*"?', '""', code)
+                for module, method in CALL.findall(bare):
                     target = self.common_module(module)
                     if target is None or target == path:
                         continue

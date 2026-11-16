@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """
 Встраивает inline-комментарии в текст решения, создавая аннотированный файл.
 

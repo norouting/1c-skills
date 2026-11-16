@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-OAF-Proprietary-1.0
 """Маркеры оснований `[[src: путь:строки]]`: publish(text) – текст для человека, extract(text) – адреса."""
 from __future__ import annotations
 
