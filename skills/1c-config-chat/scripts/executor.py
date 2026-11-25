@@ -1,0 +1,767 @@
+# SPDX-License-Identifier: BUSL-1.1
+# SPDX-FileCopyrightText: 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
+# Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
+# Change Date: 2029-11-25. Change License: Apache-2.0.
+# OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
+"""Универсальный адаптер исполнителя кода 1С и манифеста подключений проекта (.1c-project.json).
+
+Один интерфейс для локального бинарника (`local-cli`), локального MCP (`local-mcp`, stdio)
+и удалённого MCP (`remote-mcp`, HTTP POST /mcp с Bearer-токеном: свой сервер, туннель или облачный сервис).
+Секреты в манифест не записываются – хранятся только имя переменной окружения (`token_env`) или путь к файлу (`token_file`).
+
+Коды выхода:
+  0 – выполнено без дефектов конфигурации
+  1 – дефект конфигурации (check нашёл ошибки компиляции/XML/обработчиков)
+  2 – ошибка входа (аргументы, ветка, объект или несовпадение Git SHA)
+  3 – неподдерживаемая возможность выбранного коннектора
+  4 – исполнитель недоступен (нет бинарника, нет связи, 401/403, нет манифеста)
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+MANIFEST_REL = Path(".1c-project.json")
+CONTRACT_VERSION = "1"
+
+EXIT_OK = 0
+EXIT_CONFIG_DEFECT = 1
+EXIT_INPUT_ERROR = 2
+EXIT_UNSUPPORTED = 3
+EXIT_UNAVAILABLE = 4
+
+CMD_TO_TOOL = {
+    "info": "repo_info",
+    "check": "check_branch",
+    "check-code": "check_code",
+    "check-steps": "check_steps",
+    "scenario": "run_scenario",
+    "report": "build_report",
+    "form": "render_form",
+    "explain": "explain_field",
+    "flow-find": "flow_find",
+    "flow-object": "flow_object",
+    "flow-expand": "flow_expand",
+}
+
+CLI_CAPABILITIES = [
+    "check_branch",
+    "run_scenario",
+    "build_report",
+    "render_form",
+    "explain_field",
+]
+
+
+class AdapterError(Exception):
+    def __init__(self, code: int, kind: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.kind = kind
+        self.message = message
+
+
+def git(repo: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
+    if proc.returncode != 0:
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"git {args[0]}: {proc.stderr.strip()}")
+    return proc.stdout.strip()
+
+
+def git_optional(repo: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def detect_git_info(repo: Path, main_branch: str = "") -> dict[str, Any]:
+    root = Path(git(repo, "rev-parse", "--show-toplevel"))
+    chosen_main = main_branch
+    if not chosen_main:
+        for cand in ("main", "master", "origin/main", "origin/master"):
+            ref = f"refs/remotes/{cand}" if cand.startswith("origin/") else f"refs/heads/{cand}"
+            if git_optional(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}"):
+                chosen_main = cand
+                break
+    main_sha = git_optional(root, "rev-parse", "--verify", "--quiet", chosen_main + "^{commit}") if chosen_main else ""
+    head = git_optional(root, "symbolic-ref", "--short", "-q", "HEAD")
+    head_sha = git_optional(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    dirty = bool(git_optional(root, "status", "--porcelain", "-uno"))
+    src = ""
+    if (root / "src" / "cf" / "Configuration.xml").is_file():
+        src = "src/cf"
+    elif (root / "Configuration.xml").is_file():
+        src = "."
+    return {
+        "root": root,
+        "name": root.name,
+        "main": chosen_main or "main",
+        "main_sha": main_sha,
+        "head": head,
+        "head_sha": head_sha,
+        "dirty": dirty,
+        "src": src,
+    }
+
+
+def resolve_binary(binary: str) -> str:
+    if not binary:
+        binary = "engine"
+    found = shutil.which(binary)
+    if found:
+        return found
+    p = Path(binary)
+    if p.is_file() and os.access(p, os.X_OK):
+        return str(p.resolve())
+    raise AdapterError(
+        EXIT_UNAVAILABLE,
+        "executor_unavailable",
+        f"исполнитель «{binary}» не найден в PATH или по указанному пути",
+    )
+
+
+def resolve_token(conn: dict[str, Any]) -> str:
+    token_file = str(conn.get("token_file") or "").strip()
+    if token_file:
+        p = Path(token_file).expanduser()
+        if not p.is_file():
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "executor_unavailable",
+                f"файл токена не найден: {p}",
+            )
+        val = p.read_text(encoding="utf-8").strip()
+        if not val:
+            raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"файл токена пуст: {p}")
+        return val
+    token_env = str(conn.get("token_env") or "").strip()
+    if token_env:
+        val = os.environ.get(token_env, "").strip()
+        if not val:
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "executor_unavailable",
+                f"не задана переменная окружения с токеном: {token_env}",
+            )
+        return val
+    return ""
+
+
+def find_manifest(explicit: str | None, repo_hint: str | None = None) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    start = Path(repo_hint).expanduser().resolve() if repo_hint else Path.cwd().resolve()
+    for cur in (start, *start.parents):
+        cand = cur / MANIFEST_REL
+        if cand.is_file():
+            return cand
+    raise AdapterError(
+        EXIT_UNAVAILABLE,
+        "executor_unavailable",
+        f"манифест {MANIFEST_REL} не найден – сначала подключите исполнитель (init)",
+    )
+
+
+def load_manifest(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"не удалось прочитать {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"повреждён JSON манифеста {path}: {exc}") from exc
+    if not isinstance(data, dict) or data.get("version") != 1:
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"неподдерживаемая версия манифеста в {path}")
+    return data
+
+
+def _mcp_stdio_session(cmd: list[str], calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    payload = "\n".join(json.dumps(req, ensure_ascii=False) for req in calls) + "\n"
+    try:
+        proc = subprocess.run(
+            cmd,
+            input=payload,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=300,
+        )
+    except OSError as exc:
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"не удалось запустить MCP: {exc}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"таймаут локального MCP: {exc}") from exc
+    out: list[dict[str, Any]] = []
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if not out:
+        detail = proc.stderr.strip() or f"код выхода {proc.returncode}"
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"локальный MCP не ответил: {detail}")
+    return out
+
+
+def _mcp_http_call(url: str, token: str, repository_id: str, req: dict[str, Any]) -> dict[str, Any]:
+    target = url
+    if repository_id:
+        parsed = urllib.parse.urlsplit(url)
+        q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+        if "repository_id" not in q:
+            q["repository_id"] = [repository_id]
+            target = urllib.parse.urlunsplit(
+                (parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(q, doseq=True), parsed.fragment)
+            )
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        target,
+        data=json.dumps(req, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=180) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace").strip()
+        if exc.code in (401, 403):
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "executor_unavailable",
+                f"удалённый MCP отклонил доступ ({exc.code}): {body}",
+            ) from exc
+        raise AdapterError(
+            EXIT_UNAVAILABLE,
+            "executor_unavailable",
+            f"ошибка HTTP {exc.code} от удалённого MCP: {body}",
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise AdapterError(
+            EXIT_UNAVAILABLE,
+            "executor_unavailable",
+            f"удалённый MCP недоступен ({target}): {exc.reason}",
+        ) from exc
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"некорректный ответ MCP: {raw[:200]}") from exc
+
+
+def build_local_mcp_cmd(conn: dict[str, Any], project: dict[str, Any], manifest_path: Path) -> list[str]:
+    binary = resolve_binary(str(conn.get("binary") or "engine"))
+    repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
+    alias = str(project.get("repository_id") or project.get("name") or repo_root.name)
+    cmd = [binary, "mcp", "--repo", f"{alias}={repo_root}"]
+    if project.get("main"):
+        cmd += ["--main", str(project["main"])]
+    src = str(project.get("src") or "").strip()
+    if src and src not in (".", "src/cf"):
+        cmd += ["--src", src]
+    if conn.get("profile"):
+        cmd += ["--profile", str(conn["profile"])]
+    if conn.get("state"):
+        cmd += ["--state", str(conn["state"])]
+    return cmd
+
+
+def probe_connector(conn: dict[str, Any], project: dict[str, Any], manifest_path: Path) -> dict[str, Any]:
+    mode = conn["mode"]
+    if mode == "local-cli":
+        binary = resolve_binary(str(conn.get("binary") or "engine"))
+        proc = subprocess.run([binary, "version"], capture_output=True, text=True, errors="replace", timeout=15)
+        if proc.returncode != 0:
+            raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"engine version: {proc.stderr.strip()}")
+        version = proc.stdout.strip()
+        repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
+        info = detect_git_info(repo_root, str(project.get("main") or ""))
+        return {
+            "engine_version": version,
+            "capabilities": list(CLI_CAPABILITIES),
+            "main_sha": info["main_sha"],
+            "head_sha": info["head_sha"],
+            "dirty": info["dirty"],
+        }
+
+    if mode == "local-mcp":
+        cmd = build_local_mcp_cmd(conn, project, manifest_path)
+        resps = _mcp_stdio_session(
+            cmd,
+            [
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "repo_info", "arguments": {}}},
+            ],
+        )
+        by_id = {r.get("id"): r for r in resps}
+        init = by_id.get(1, {}).get("result", {})
+        tools = [t["name"] for t in by_id.get(2, {}).get("result", {}).get("tools", []) if isinstance(t, dict) and "name" in t]
+        info_res = by_id.get(3, {}).get("result", {})
+        info_data: dict[str, Any] = {}
+        if not info_res.get("isError"):
+            text = "".join(c.get("text", "") for c in info_res.get("content", []) if isinstance(c, dict))
+            try:
+                info_data = json.loads(text)
+            except json.JSONDecodeError:
+                info_data = {}
+        return {
+            "engine_version": str(init.get("serverInfo", {}).get("version") or info_data.get("version") or ""),
+            "capabilities": tools,
+            "main_sha": str(info_data.get("main_sha") or ""),
+            "head_sha": str(info_data.get("head_sha") or ""),
+            "dirty": bool(info_data.get("dirty", False)),
+        }
+
+    if mode == "remote-mcp":
+        url = str(conn.get("url") or "").strip()
+        if not url:
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "для remote-mcp нужен url")
+        token = resolve_token(conn)
+        repo_id = str(project.get("repository_id") or "")
+        init = _mcp_http_call(
+            url,
+            token,
+            repo_id,
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+        )
+        if "error" in init:
+            raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"initialize: {init['error']}")
+        listed = _mcp_http_call(url, token, repo_id, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        tools = [t["name"] for t in listed.get("result", {}).get("tools", []) if isinstance(t, dict) and "name" in t]
+        info_data: dict[str, Any] = {}
+        if "repo_info" in tools:
+            info_resp = _mcp_http_call(
+                url,
+                token,
+                repo_id,
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "repo_info", "arguments": {}}},
+            )
+            info_res = info_resp.get("result", {})
+            if not info_res.get("isError"):
+                text = "".join(c.get("text", "") for c in info_res.get("content", []) if isinstance(c, dict))
+                try:
+                    info_data = json.loads(text)
+                except json.JSONDecodeError:
+                    info_data = {}
+        return {
+            "engine_version": str(init.get("result", {}).get("serverInfo", {}).get("version") or info_data.get("version") or ""),
+            "capabilities": tools,
+            "main_sha": str(info_data.get("main_sha") or ""),
+            "head_sha": str(info_data.get("head_sha") or ""),
+            "dirty": bool(info_data.get("dirty", False)),
+        }
+
+    raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"неизвестный режим коннектора: {mode}")
+
+
+def classify_mcp_error(text: str) -> AdapterError:
+    low = text.lower()
+    if "неподдерживаемая возможность" in low or "нет инструмента" in low:
+        return AdapterError(EXIT_UNSUPPORTED, "unsupported_capability", text)
+    if "коммит не совпадает" in low or "ошибка входа" in low or "нужен object" in low:
+        return AdapterError(EXIT_INPUT_ERROR, "input_error", text)
+    return AdapterError(EXIT_INPUT_ERROR, "input_error", text)
+
+
+def run_tool(
+    manifest_path: Path,
+    manifest: dict[str, Any],
+    cmd_name: str,
+    args_dict: dict[str, Any],
+) -> tuple[int, str]:
+    project = manifest.get("project") or {}
+    conn = (manifest.get("connectors") or {}).get("executor")
+    if not isinstance(conn, dict):
+        raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", "в манифесте нет коннектора executor")
+
+    tool_name = CMD_TO_TOOL.get(cmd_name)
+    if not tool_name:
+        raise AdapterError(EXIT_UNSUPPORTED, "unsupported_capability", f"неизвестная операция: {cmd_name}")
+
+    caps = conn.get("capabilities") or []
+    if caps and tool_name not in caps:
+        raise AdapterError(
+            EXIT_UNSUPPORTED,
+            "unsupported_capability",
+            f"подключённый исполнитель ({conn.get('mode')}) не поддерживает {tool_name}; доступно: {', '.join(caps)}",
+        )
+
+    mode = conn.get("mode")
+    if mode == "local-cli":
+        return _run_local_cli(manifest_path, project, conn, cmd_name, args_dict)
+
+    mcp_args = {k: v for k, v in args_dict.items() if v is not None}
+    if cmd_name == "report":
+        mcp_args.setdefault("wait", True)
+
+    if mode == "local-mcp":
+        cmd = build_local_mcp_cmd(conn, project, manifest_path)
+        resps = _mcp_stdio_session(
+            cmd,
+            [
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": tool_name, "arguments": mcp_args}},
+            ],
+        )
+        by_id = {r.get("id"): r for r in resps}
+        reply = by_id.get(2) or {}
+    elif mode == "remote-mcp":
+        token = resolve_token(conn)
+        repo_id = str(project.get("repository_id") or "")
+        reply = _mcp_http_call(
+            str(conn["url"]),
+            token,
+            repo_id,
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": tool_name, "arguments": mcp_args}},
+        )
+    else:
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"неизвестный режим: {mode}")
+
+    if "error" in reply:
+        err = reply["error"]
+        code = err.get("code")
+        msg = str(err.get("message") or err)
+        if code == -32601:
+            raise AdapterError(EXIT_UNSUPPORTED, "unsupported_capability", msg)
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", msg)
+
+    result = reply.get("result") or {}
+    text = "".join(c.get("text", "") for c in result.get("content", []) if isinstance(c, dict))
+    if result.get("isError"):
+        raise classify_mcp_error(text)
+    if cmd_name in ("check", "check-code", "check-steps") and "status: configuration_errors" in text:
+        return EXIT_CONFIG_DEFECT, text
+    return EXIT_OK, text
+
+
+def _run_local_cli(
+    manifest_path: Path,
+    project: dict[str, Any],
+    conn: dict[str, Any],
+    cmd_name: str,
+    args_dict: dict[str, Any],
+) -> tuple[int, str]:
+    if cmd_name == "info":
+        raise AdapterError(EXIT_UNSUPPORTED, "unsupported_capability", "local-cli не поддерживает repo_info – используйте status")
+    binary = resolve_binary(str(conn.get("binary") or "engine"))
+    repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
+    info = detect_git_info(repo_root, str(args_dict.get("main") or project.get("main") or ""))
+
+    expected_sha = str(args_dict.get("expected_sha") or "").strip().lower()
+    if expected_sha:
+        target_ref = str(args_dict.get("branch") or "") or (info["head"] if cmd_name in ("check", "report") else info["main"])
+        actual_sha = git_optional(repo_root, "rev-parse", "--verify", "--quiet", target_ref + "^{commit}").lower()
+        if not actual_sha.startswith(expected_sha):
+            raise AdapterError(
+                EXIT_INPUT_ERROR,
+                "input_error",
+                f"коммит не совпадает: ожидался {expected_sha}, фактический {actual_sha}",
+            )
+
+    cmd = [binary, "local", cmd_name, str(repo_root)]
+    if cmd_name in ("scenario", "report", "form", "explain"):
+        obj = str(args_dict.get("object") or "").strip()
+        if not obj:
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "нужен --object")
+        cmd.append(obj)
+    if args_dict.get("branch"):
+        cmd += ["--branch", str(args_dict["branch"])]
+    main_branch = str(args_dict.get("main") or project.get("main") or "")
+    if main_branch:
+        cmd += ["--main", main_branch]
+    src = str(project.get("src") or "").strip()
+    if src and src not in (".", "src/cf"):
+        cmd += ["--src", src]
+    if conn.get("profile") and cmd_name != "check":
+        cmd += ["--profile", str(conn["profile"])]
+    if cmd_name == "explain":
+        fields = args_dict.get("field") or []
+        if not fields:
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "нужен --field")
+        cmd += ["--field", ",".join(fields)]
+    if cmd_name == "form" and args_dict.get("out"):
+        cmd += ["--out", str(args_dict["out"])]
+
+    scenario_keys = ("form", "existing", "write", "post", "data", "change", "press", "session_date", "fo", "assume")
+    scen_obj = {k: args_dict[k] for k in scenario_keys if k in args_dict and args_dict[k] is not None}
+    if scen_obj and cmd_name != "check":
+        cmd += ["--args", json.dumps(scen_obj, ensure_ascii=False)]
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=300)
+    if proc.returncode == 0:
+        return EXIT_OK, proc.stdout.strip()
+    if proc.returncode == 1 and cmd_name == "check":
+        return EXIT_CONFIG_DEFECT, proc.stdout.strip()
+    raise AdapterError(EXIT_INPUT_ERROR, "input_error", (proc.stderr or proc.stdout).strip())
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).expanduser().resolve()
+    manifest_path = Path(args.manifest).expanduser().resolve() if args.manifest else (repo / MANIFEST_REL)
+
+    project: dict[str, Any]
+    if repo.is_dir() and git_optional(repo, "rev-parse", "--is-inside-work-tree") == "true":
+        git_info = detect_git_info(repo, args.main or "")
+        root = git_info["root"]
+        if not args.manifest:
+            manifest_path = root / MANIFEST_REL
+        rel_root = os.path.relpath(root, manifest_path.parent)
+        project = {
+            "name": args.name or git_info["name"],
+            "repo_root": rel_root,
+            "src": args.src or git_info["src"] or "src/cf",
+            "main": args.main or git_info["main"],
+            "pinned_sha": git_info["head_sha"] or git_info["main_sha"],
+            "repository_id": args.repository_id or args.name or git_info["name"],
+        }
+    else:
+        if args.mode != "remote-mcp":
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"{repo} не является git-репозиторием")
+        project = {
+            "name": args.name or args.repository_id or repo.name,
+            "repo_root": ".",
+            "src": args.src or "src/cf",
+            "main": args.main or "main",
+            "pinned_sha": "",
+            "repository_id": args.repository_id or args.name or repo.name,
+        }
+
+    conn: dict[str, Any] = {
+        "mode": args.mode,
+        "contract_version": CONTRACT_VERSION,
+    }
+    if args.mode in ("local-mcp", "local-cli"):
+        conn["binary"] = resolve_binary(args.binary or "engine")
+        if args.profile:
+            conn["profile"] = str(Path(args.profile).expanduser().resolve())
+        if args.state:
+            conn["state"] = str(Path(args.state).expanduser().resolve())
+    elif args.mode == "remote-mcp":
+        if not args.url:
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "для --mode remote-mcp обязателен --url")
+        conn["url"] = args.url
+        if args.token_env:
+            conn["token_env"] = args.token_env
+        if args.token_file:
+            conn["token_file"] = str(Path(args.token_file).expanduser().resolve())
+
+    probe = probe_connector(conn, project, manifest_path)
+    conn["capabilities"] = probe["capabilities"]
+    conn["engine_version"] = probe["engine_version"]
+    conn["verified_at"] = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    conn["verified_sha"] = probe["head_sha"] or probe["main_sha"] or project["pinned_sha"]
+    if not project["pinned_sha"] and conn["verified_sha"]:
+        project["pinned_sha"] = conn["verified_sha"]
+
+    existing: dict[str, Any] = {}
+    if manifest_path.is_file():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing = {}
+    connectors = dict(existing.get("connectors") or {}) if isinstance(existing, dict) else {}
+    connectors["executor"] = conn
+    manifest = {
+        "version": 1,
+        "project": project,
+        "connectors": connectors,
+    }
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    out = {
+        "manifest": str(manifest_path),
+        "project": project,
+        "executor": conn,
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    manifest_path = find_manifest(args.manifest, args.repo)
+    manifest = load_manifest(manifest_path)
+    project = manifest.get("project") or {}
+    conn = (manifest.get("connectors") or {}).get("executor") or {}
+    probe = probe_connector(conn, project, manifest_path)
+    pinned = str(project.get("pinned_sha") or "")
+    actual = probe["head_sha"] or probe["main_sha"]
+    sha_matches = (not pinned) or (not actual) or actual.startswith(pinned) or pinned.startswith(actual)
+    result = {
+        "status": "ready" if sha_matches else "sha_mismatch",
+        "manifest": str(manifest_path),
+        "mode": conn.get("mode"),
+        "repository_id": project.get("repository_id"),
+        "pinned_sha": pinned,
+        "actual_sha": actual,
+        "main_sha": probe["main_sha"],
+        "dirty": probe["dirty"],
+        "engine_version": probe["engine_version"],
+        "capabilities": probe["capabilities"],
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return EXIT_OK if sha_matches else EXIT_INPUT_ERROR
+
+
+def cmd_mcp_config(args: argparse.Namespace) -> int:
+    manifest_path = find_manifest(args.manifest, args.repo)
+    manifest = load_manifest(manifest_path)
+    project = manifest.get("project") or {}
+    conn = (manifest.get("connectors") or {}).get("executor") or {}
+    mode = conn.get("mode")
+    name = f"1c-executor-{project.get('repository_id') or project.get('name') or 'default'}"
+    if mode == "local-mcp":
+        cmd = build_local_mcp_cmd(conn, project, manifest_path)
+        entry = {"command": cmd[0], "args": cmd[1:]}
+    elif mode == "remote-mcp":
+        url = str(conn.get("url") or "")
+        repo_id = str(project.get("repository_id") or "")
+        if repo_id and "repository_id=" not in url:
+            sep = "&" if "?" in url else "?"
+            url = f"{url}{sep}repository_id={urllib.parse.quote(repo_id)}"
+        headers: dict[str, str] = {}
+        if conn.get("token_env"):
+            headers["Authorization"] = f"Bearer ${{{conn['token_env']}}}"
+        entry = {"type": "http", "url": url, **({"headers": headers} if headers else {})}
+    else:
+        raise AdapterError(EXIT_UNSUPPORTED, "unsupported_capability", f"режим {mode} не генерирует MCP-конфиг")
+    print(json.dumps({"mcpServers": {name: entry}}, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    manifest_path = find_manifest(args.manifest, args.repo)
+    manifest = load_manifest(manifest_path)
+    extra: dict[str, Any] = {}
+    if args.args_json:
+        try:
+            extra = json.loads(args.args_json)
+        except json.JSONDecodeError as exc:
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"--args не JSON: {exc}") from exc
+        if not isinstance(extra, dict):
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "--args должен быть объектом JSON")
+    if args.object:
+        extra["object"] = args.object
+    if args.branch:
+        extra["branch"] = args.branch
+    if args.main:
+        extra["main"] = args.main
+    if args.expected_sha:
+        extra["expected_sha"] = args.expected_sha
+    elif args.strict_sha:
+        pinned = str((manifest.get("project") or {}).get("pinned_sha") or "")
+        if pinned:
+            extra["expected_sha"] = pinned
+    if args.field:
+        extra["field"] = [f.strip() for f in args.field.split(",") if f.strip()]
+    if args.out:
+        extra["out"] = args.out
+    if args.include_canvas:
+        extra["include_canvas"] = True
+    if args.include_json:
+        extra["include_json"] = True
+    if args.code_file:
+        extra["code"] = Path(args.code_file).read_text(encoding="utf-8")
+    if args.client:
+        extra["client"] = True
+    if args.feature_file:
+        extra["feature"] = Path(args.feature_file).read_text(encoding="utf-8")
+    if args.query:
+        extra["query"] = args.query
+    if args.node:
+        extra["node"] = args.node
+
+    code, text = run_tool(manifest_path, manifest, args.op, extra)
+    print(text)
+    return code
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Универсальный коннектор исполнителя кода 1С и манифеста .1c-project.json")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    pi = sub.add_parser("init", help="проверить исполнитель и сохранить .1c-project.json")
+    pi.add_argument("--repo", default=".", help="путь к git-репо конфигурации")
+    pi.add_argument("--mode", choices=("local-mcp", "local-cli", "remote-mcp"), required=True)
+    pi.add_argument("--binary", default="engine", help="путь к бинарнику исполнителя (для local-*)")
+    pi.add_argument("--url", default="", help="адрес HTTP /mcp (для remote-mcp)")
+    pi.add_argument("--token-env", default="", help="имя переменной окружения с Bearer-токеном")
+    pi.add_argument("--token-file", default="", help="путь к файлу с Bearer-токеном")
+    pi.add_argument("--repository-id", default="", help="имя репо для MCP")
+    pi.add_argument("--name", default="", help="отображаемое имя проекта")
+    pi.add_argument("--main", default="", help="основная ветка")
+    pi.add_argument("--src", default="", help="каталог выгрузки (например src/cf)")
+    pi.add_argument("--profile", default="", help="файл профиля базы (profile.json)")
+    pi.add_argument("--state", default="", help="каталог кеша локального исполнителя")
+    pi.add_argument("--manifest", default="", help="путь к файлу манифеста (по умолчанию <repo>/.1c-project.json)")
+    pi.set_defaults(func=cmd_init)
+
+    ps = sub.add_parser("status", help="проверить доступность исполнителя и совпадение SHA")
+    ps.add_argument("--repo", default="", help="каталог проекта для поиска манифеста")
+    ps.add_argument("--manifest", default="", help="явный путь к .1c-project.json")
+    ps.set_defaults(func=cmd_status)
+
+    pm = sub.add_parser("mcp-config", help="вывести фрагмент mcpServers для подключения в агентную среду")
+    pm.add_argument("--repo", default="", help="каталог проекта для поиска манифеста")
+    pm.add_argument("--manifest", default="", help="явный путь к .1c-project.json")
+    pm.set_defaults(func=cmd_mcp_config)
+
+    pr = sub.add_parser("run", help="выполнить операцию через подключённый коннектор")
+    pr.add_argument("op", choices=tuple(CMD_TO_TOOL.keys()))
+    pr.add_argument("--repo", default="", help="каталог проекта")
+    pr.add_argument("--manifest", default="", help="явный путь к .1c-project.json")
+    pr.add_argument("--object", default="", help="объект 1С («Документ.Имя»)")
+    pr.add_argument("--branch", default="", help="ветка с правкой")
+    pr.add_argument("--main", default="", help="основная ветка")
+    pr.add_argument("--expected-sha", default="", help="ожидаемый Git SHA")
+    pr.add_argument("--strict-sha", action="store_true", help="сверить фактический SHA с pinned_sha из манифеста")
+    pr.add_argument("--args", dest="args_json", default="", help="JSON-параметры сценария")
+    pr.add_argument("--field", default="", help="поля формы через запятую (для explain)")
+    pr.add_argument("--out", default="", help="каталог вывода PNG и JSON формы (для form)")
+    pr.add_argument("--include-canvas", action="store_true", help="вернуть JSON холста формы (для form)")
+    pr.add_argument("--include-json", action="store_true", help="вернуть полный JSON схемы (для flow-object)")
+    pr.add_argument("--code-file", default="", help="файл BSL-кода (для check-code)")
+    pr.add_argument("--client", action="store_true", help="клиентский контекст BSL (для check-code)")
+    pr.add_argument("--feature-file", default="", help="файл .feature Vanessa (для check-steps)")
+    pr.add_argument("--query", default="", help="поисковый запрос (для flow-find)")
+    pr.add_argument("--node", default="", help="ключ группы схемы (для flow-expand)")
+    pr.set_defaults(func=cmd_run)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except AdapterError as exc:
+        print(f"[{exc.kind}] {exc.message}", file=sys.stderr)
+        return exc.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,59 @@
+v: 1
+id: "1yes/1c-query"
+title: "Запросы 1С и отчёты СКД"
+summary: "Написание и отладка точных и быстрых запросов на языке запросов 1С для консоли запросов, модулей и отчётов СКД по реальным метаданным и штатной логике конфигурации."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "вопрос или задача по данным/отчёту"
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+  calls: []
+  models: []
+  keeps: "текст запроса в рабочей папке или ответе; никуда не отправляет"
+  requires:
+    - "чтение каталога выгрузки"
+    - "запуск python3"
+classes:
+  func:
+    - "20810"
+    - "20812"
+  work:
+    - "analyze"
+    - "develop"
+  sys:
+    - "1c"
+  role:
+    - "2511"
+    - "2512"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-query-0.3.0.tar.gz"
+  sha256: "sha256:651b5db6ede4d3553fdf3bc804473ec132fbbcee78ddbaf25f6e5169b9aaacab"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.3.0"
+    date: "2026-11-25"
+    changes: "первая версия"
+    rights_wider: false

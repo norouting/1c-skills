@@ -1,0 +1,59 @@
+v: 1
+id: "1yes/1c-config-chat"
+title: "Чат с конфигурацией 1С"
+summary: "Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или git-репо, опциональный индекс, опциональный локальный или облачный serverless-исполнитель и опциональный шлюз к живой базе 1С."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+    - "вопросы пользователя по конфигурации 1С"
+  calls: []
+  models: []
+  keeps: "ничего вне рабочей папки пользователя; токены доступа не сохраняет в проект"
+  requires:
+    - "чтение каталога выгрузки"
+    - "запуск python3"
+classes:
+  func:
+    - "20810"
+    - "20812"
+  work:
+    - "analyze"
+    - "develop"
+  sys:
+    - "1c"
+  role:
+    - "2511"
+    - "2512"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-config-chat-0.3.0.tar.gz"
+  sha256: "sha256:fc24823ae54ba5729a4c02381975698ac3093d6f3195817425dd9af0b6885bca"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.3.0"
+    date: "2026-11-25"
+    changes: "первая версия"
+    rights_wider: false

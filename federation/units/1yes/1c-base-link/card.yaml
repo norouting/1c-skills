@@ -1,0 +1,56 @@
+v: 1
+id: "1yes/1c-base-link"
+title: "Подключение к живой базе 1С (только чтение)"
+summary: "Правила безопасного подключения к живой информационной базе 1С строго на чтение и строго с правами текущего пользователя 1С для проверки включённых опций, констант и фактических данных."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "вопросы по настройкам и данным живой базы 1С"
+  calls: []
+  models: []
+  keeps: "ничего: база остаётся у пользователя, запросы выполняются только на чтение"
+  requires:
+    - "подключённый шлюз к живой базе 1С (опционально)"
+classes:
+  func:
+    - "20810"
+    - "20812"
+  work:
+    - "analyze"
+  sys:
+    - "1c"
+  role:
+    - "2511"
+    - "2512"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-base-link-0.3.0.tar.gz"
+  sha256: "sha256:c8c1053488239bd12f1f5de153cfc62bd9ad05f8ffe262741efbf7e20d75c397"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.3.0"
+    date: "2026-11-25"
+    changes: "первая версия"
+    rights_wider: false

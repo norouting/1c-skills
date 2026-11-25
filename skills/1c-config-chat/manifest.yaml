@@ -1,0 +1,13 @@
+v: 1
+id: 1yes/1c-config-chat
+version: 0.3.0
+author: 1yes
+connections: []
+files:
+  AGENTS.md: sha256:f6f6fdd2410c718b7d0ce6743216223bf380e37e91b479c3059111566fa68ad1
+  LICENSE: sha256:9dfe0e9c0eeb5a973f3cd3d91fdb73ad33480b356bf6245937983b6698d43585
+  NOTICE: sha256:77ed55084d85e4cfffd770f41b6957e711d5b96f4ccf37d329de8e6b75539bd0
+  RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
+  SKILL.md: sha256:cbea27438d98eabbe67d0803da5e5dddfe98d61f6cd7751f6264a4f77be0948d
+  scripts/cfg.py: sha256:802aef9ccb8a585af48a340c32a750d2ca76a6416ca41b47b6b5a283d39e215f
+  scripts/executor.py: sha256:1449eb391ca5a97e5ea517a2303e517055cf4d77cbb8477eb2307f754858a2e8

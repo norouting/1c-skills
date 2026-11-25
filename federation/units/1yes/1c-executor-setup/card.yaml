@@ -1,0 +1,59 @@
+v: 1
+id: "1yes/1c-executor-setup"
+title: "Подключение исполнителя кода 1С"
+summary: "Настраивает универсальный коннектор исполнителя кода 1С (локальный stdio MCP, удалённый HTTP MCP или CLI), проверяет версию, возможности и Git SHA и сохраняет манифест .1c-project.json для рабочих навыков."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "путь к git-репо выгрузки конфигурации"
+    - "параметры локального бинарника или удалённого коннектора"
+  calls: []
+  models: []
+  keeps: "манифест .1c-project.json без секретов в корне проекта; токены остаются в окружении или файле"
+  requires:
+    - "чтение git-репо конфигурации"
+    - "запись .1c-project.json"
+    - "запуск python3"
+classes:
+  func:
+    - "20812"
+  work:
+    - "develop"
+    - "test"
+  sys:
+    - "1c"
+  role:
+    - "2512"
+    - "2514"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-executor-setup-0.3.0.tar.gz"
+  sha256: "sha256:34dd6e3e6c3f8ef5e200152767581ef293784692da726b298effdb0de2e1c890"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.3.0"
+    date: "2026-11-25"
+    changes: "первая версия"
+    rights_wider: false

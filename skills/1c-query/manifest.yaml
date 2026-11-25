@@ -1,0 +1,12 @@
+v: 1
+id: 1yes/1c-query
+version: 0.3.0
+author: 1yes
+connections: []
+files:
+  AGENTS.md: sha256:e25489171756d48cc5de8ba7c66444419205db8fec627badb74e8b44688ce090
+  LICENSE: sha256:dd20f449c92abf9f9d7aa7fae26311c25e0b194ff698d81e85b1b482ca29ac55
+  NOTICE: sha256:765e49f93460be6b89552c882f67eb498ba2398a11ffac3fad64b012de67c567
+  RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
+  SKILL.md: sha256:46425c856433c798ada522c242a6b473cd28392ce0509b2e7a5ee86878c650b2
+  scripts/cfg.py: sha256:802aef9ccb8a585af48a340c32a750d2ca76a6416ca41b47b6b5a283d39e215f

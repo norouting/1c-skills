@@ -1,0 +1,58 @@
+v: 1
+id: "1yes/1c-config-index"
+title: "Исходники и индекс конфигурации 1С"
+summary: "Подготовка выгрузки конфигурации 1С (локально, клонирование из GitLab/GitHub/Git, архив) и быстрый разбор метаданных, связей, движений, подсистем, функциональных опций и прав ролей."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+    - "ссылка на git-репозиторий конфигурации (опционально)"
+  calls: []
+  models: []
+  keeps: "локальный клон выгрузки в рабочей папке пользователя; секреты не сохраняет"
+  requires:
+    - "чтение каталога выгрузки"
+    - "запуск python3"
+classes:
+  func:
+    - "20810"
+    - "20812"
+  work:
+    - "analyze"
+  sys:
+    - "1c"
+  role:
+    - "2511"
+    - "2512"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-config-index-0.3.0.tar.gz"
+  sha256: "sha256:498abd2b2041f4333248c1bbb054f515bc1de123c6903f644b36eaae30f6637f"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.3.0"
+    date: "2026-11-25"
+    changes: "первая версия"
+    rights_wider: false
