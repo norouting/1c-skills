@@ -46,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-developer-0.3.0.tar.gz"
-  sha256: "sha256:77a4485c25a8dc9b9a0a8744bcf5232adb58bf87b615e6462a4d3ba852650718"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-developer-0.4.0.tar.gz"
+  sha256: "sha256:fc3902270fc1dfa209496357a3584a89c668910dec62a9b84e007ebdd58b5391"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.3.0"
+  - version: "0.4.0"
     date: "2026-11-25"
     changes: "первая версия"
     rights_wider: false

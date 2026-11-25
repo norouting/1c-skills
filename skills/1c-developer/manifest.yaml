@@ -1,12 +1,12 @@
 v: 1
 id: 1yes/1c-developer
-version: 0.3.0
+version: 0.4.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:62d7e8247307ad9d14f3ea1530765337946d76afda3432858f78d73358cfb919
-  LICENSE: sha256:368589ef1a12545e5c7c40cfb9bdb9a1ceeeb92eaf5479561e8ff7dab9c5a661
-  NOTICE: sha256:b7ac5f55f5d7c1415d78a40b0a80a47197a2325aab2d7be02998b1d4e409c941
+  LICENSE: sha256:788fa5206f118cfd76e9b686dd82df3ab11d4525bceb96da170107b9d050dc5a
+  NOTICE: sha256:12a8ee896229ab37ecbda44cdf01c39c061049b8a4a4ded07cf1d527cf876013
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
   SKILL.md: sha256:15244381b86c4005a3c1432f75c37e7cca9ab9074815e0d060fd8f3f843faa74
   scripts/cfg.py: sha256:802aef9ccb8a585af48a340c32a750d2ca76a6416ca41b47b6b5a283d39e215f

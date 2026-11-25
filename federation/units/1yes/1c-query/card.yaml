@@ -46,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-query-0.3.0.tar.gz"
-  sha256: "sha256:651b5db6ede4d3553fdf3bc804473ec132fbbcee78ddbaf25f6e5169b9aaacab"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-query-0.4.0.tar.gz"
+  sha256: "sha256:8c275730fca2ba873be30ca421ca0eb491490ecedd73d893aa4db6b85e86951d"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.3.0"
+  - version: "0.4.0"
     date: "2026-11-25"
     changes: "первая версия"
     rights_wider: false

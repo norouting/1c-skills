@@ -1,12 +1,12 @@
 v: 1
 id: 1yes/1c-config-index
-version: 0.3.0
+version: 0.4.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:98dd2246fb4ea1f1a1f76e87683f0ea5ec6869f99c2a207f33b24ca8fae6fe38
-  LICENSE: sha256:7387ddadf84a6b16ff6b6b5bc350881b6c616559301a4a53736deee0bbdc7be5
-  NOTICE: sha256:96a2d96a0cbc1bf8dd666aec090629ac3129f71bb720d1efdc115899eb2ec543
+  LICENSE: sha256:5b3c72b0d3b6237663c1b14a28c63513eb4ce835cfae5cff253ba40779a36ad1
+  NOTICE: sha256:67cc149afe8eb01821aa4dbf00cb14633f4e40f3d40b5d87e458f564debd1a7b
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
   SKILL.md: sha256:53fbfcbb3d1b3eac06435971ceccdd610bcb3a5e5fa620093d1d1fdbaa8d69ef
   scripts/cfg.py: sha256:802aef9ccb8a585af48a340c32a750d2ca76a6416ca41b47b6b5a283d39e215f

@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BUSL-1.1
+"""Клиент Облака 1Yes (serverless + авансовый кошелёк) для агентов и терминала. Только стандартная библиотека Python.
+
+  cloud_client.py info                                          прайс-лист, приложения и эндпоинты облака
+  cloud_client.py login [--name "Claude Code"]                  вход через 1Yes (device flow, +50 ₽ новым)
+  cloud_client.py wallet                                        баланс кошелька, история и ссылка пополнения
+  cloud_client.py topup <сумма_руб>                             получить ссылку пополнения CloudPayments
+  cloud_client.py run 1yes/engine-executor /scenario --json ... запустить serverless-приложение и показать цену
+  cloud_client.py mcp-config [1yes/engine-executor]             вывести mcpServers JSON для внешнего агента
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+DEFAULT_CLOUD_URL = os.environ.get("ONE_YES_CLOUD_URL", "https://cloud.dev.2yes.pro").rstrip("/")
+TOKEN_FILE = Path(os.environ.get("ONE_YES_CLOUD_TOKEN_FILE", str(Path.home() / ".config/1yes/cloud-token.json")))
+
+
+def load_saved_token() -> dict[str, Any] | None:
+    if not TOKEN_FILE.exists():
+        return None
+    try:
+        return json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def save_token(data: dict[str, Any]) -> None:
+    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def http_json(
+    url: str,
+    *,
+    method: str = "GET",
+    body: Any = None,
+    token: str | None = None,
+    timeout: int = 300,
+) -> tuple[int, dict[str, str], Any]:
+    headers = {"Accept": "application/json"}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            hdrs = {k.lower(): v for k, v in resp.headers.items()}
+            try:
+                return resp.status, hdrs, json.loads(raw.decode("utf-8"))
+            except ValueError:
+                return resp.status, hdrs, raw.decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        hdrs = {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            parsed = {"error": raw.decode("utf-8", errors="replace")}
+        return e.code, hdrs, parsed
+
+
+def require_token() -> str:
+    env_tok = os.environ.get("ONE_YES_CLOUD_TOKEN", "").strip()
+    if env_tok:
+        return env_tok
+    saved = load_saved_token()
+    if saved and saved.get("token"):
+        return str(saved["token"])
+    print("Не авторизован в Облаке 1Yes. Выполните: cloud_client.py login", file=sys.stderr)
+    sys.exit(2)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Клиент Облака 1Yes (serverless + кошелёк)")
+    p.add_argument("--url", default=DEFAULT_CLOUD_URL, help=f"адрес шлюза облака (по умолчанию {DEFAULT_CLOUD_URL})")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("info", help="прайс-лист, приложения и эндпоинты")
+    sub.add_parser("apps", help="список serverless-приложений")
+
+    lp = sub.add_parser("login", help="войти в 1Yes и получить облачный токен (+50 ₽ новому пользователю)")
+    lp.add_argument("--name", default="Агент 1С", help="имя клиента")
+    lp.add_argument("--no-wait", action="store_true", help="только выдать ссылку без ожидания")
+
+    sub.add_parser("wallet", help="баланс кошелька и последние списания")
+
+    tp = sub.add_parser("topup", help="создать ссылку пополнения счёта")
+    tp.add_argument("amount", type=int, help="сумма в рублях (10..50000)")
+
+    rp = sub.add_parser("run", help="запустить serverless-приложение")
+    rp.add_argument("app", help="приложение в формате vendor/name (например 1yes/engine-executor)")
+    rp.add_argument("subpath", nargs="?", default="/scenario", help="путь операции (например /scenario)")
+    rp.add_argument("--json", dest="json_body", default="{}", help="JSON тела запроса")
+
+    mp = sub.add_parser("mcp-config", help="вывести mcpServers JSON для внешнего агента")
+    mp.add_argument("app", nargs="?", default="1yes/engine-executor", help="приложение (по умолчанию 1yes/engine-executor)")
+
+    args = p.parse_args()
+    base = args.url.rstrip("/")
+
+    if args.cmd == "info":
+        st, _, data = http_json(f"{base}/cloud/v1/info")
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        sys.exit(0 if st == 200 else 1)
+
+    if args.cmd == "apps":
+        st, _, data = http_json(f"{base}/cloud/v1/apps")
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        sys.exit(0 if st == 200 else 1)
+
+    if args.cmd == "login":
+        st, _, started = http_json(f"{base}/cloud/v1/auth/start", method="POST", body={"client_name": args.name})
+        if st != 200:
+            print(json.dumps(started, ensure_ascii=False, indent=2), file=sys.stderr)
+            sys.exit(1)
+        print(f"Откройте в браузере и войдите в 1Yes:\n  {started['verification_url']}\nКод: {started['user_code']}", flush=True)
+        if args.no_wait:
+            print(json.dumps(started, ensure_ascii=False, indent=2))
+            return
+        deadline = time.time() + int(started.get("expires_in", 600))
+        while time.time() < deadline:
+            time.sleep(int(started.get("interval_s", 2)))
+            pst, _, poll = http_json(
+                f"{base}/cloud/v1/auth/poll", method="POST", body={"device_code": started["device_code"]},
+            )
+            if pst != 200:
+                print(json.dumps(poll, ensure_ascii=False), file=sys.stderr)
+                sys.exit(1)
+            status = poll.get("status")
+            if status == "pending":
+                continue
+            if status == "approved":
+                save_token({
+                    "cloud_url": base,
+                    "token": poll["token"],
+                    "user_id": poll["user_id"],
+                    "email": poll["email"],
+                })
+                out = {k: v for k, v in poll.items() if k != "token"}
+                out["token_file"] = str(TOKEN_FILE)
+                print(json.dumps(out, ensure_ascii=False, indent=2))
+                return
+            print(f"Вход не завершён: {status}", file=sys.stderr)
+            sys.exit(1)
+        print("Время ожидания входа истекло", file=sys.stderr)
+        sys.exit(1)
+
+    if args.cmd == "wallet":
+        st, _, data = http_json(f"{base}/cloud/v1/wallet", token=require_token())
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        sys.exit(0 if st == 200 else 1)
+
+    if args.cmd == "topup":
+        st, _, data = http_json(
+            f"{base}/cloud/v1/wallet/topup", method="POST", body={"amount_rub": args.amount}, token=require_token(),
+        )
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        sys.exit(0 if st == 200 else 1)
+
+    if args.cmd == "run":
+        payload = json.loads(args.json_body)
+        subpath = "/" + args.subpath.lstrip("/")
+        st, hdrs, data = http_json(
+            f"{base}/cloud/v1/run/{args.app.strip('/')}{subpath}",
+            method="POST",
+            body=payload,
+            token=require_token(),
+        )
+        if st == 402:
+            print(json.dumps(data, ensure_ascii=False, indent=2), file=sys.stderr)
+            sys.exit(4)
+        print(json.dumps(data, ensure_ascii=False, indent=2) if isinstance(data, (dict, list)) else data)
+        if hdrs.get("x-1yes-cost-rub"):
+            print(
+                f"\n[Облако 1Yes] Запуск стоил {hdrs['x-1yes-cost-rub']} ₽ "
+                f"({hdrs.get('x-1yes-duration-sec', '?')} с) · остаток: {hdrs.get('x-1yes-balance-rub', '?')} ₽",
+                file=sys.stderr,
+            )
+        sys.exit(0 if 200 <= st < 300 else 1)
+
+    if args.cmd == "mcp-config":
+        cfg = {
+            "mcpServers": {
+                "1yes-cloud-executor": {
+                    "type": "http",
+                    "url": f"{base}/cloud/v1/mcp/{args.app.strip('/')}",
+                    "headers": {"Authorization": "Bearer ${ONE_YES_CLOUD_TOKEN}"},
+                }
+            }
+        }
+        print(json.dumps(cfg, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

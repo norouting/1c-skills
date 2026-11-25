@@ -46,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-executor-setup-0.3.0.tar.gz"
-  sha256: "sha256:34dd6e3e6c3f8ef5e200152767581ef293784692da726b298effdb0de2e1c890"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-executor-setup-0.4.0.tar.gz"
+  sha256: "sha256:2dff9d52fc523044a2eeabd374bd9bf0be4f67e3848d7f9505951b938d0dcaa9"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.3.0"
+  - version: "0.4.0"
     date: "2026-11-25"
     changes: "первая версия"
     rights_wider: false

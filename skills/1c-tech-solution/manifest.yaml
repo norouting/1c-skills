@@ -1,12 +1,12 @@
 v: 1
 id: 1yes/1c-tech-solution
-version: 0.3.0
+version: 0.4.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:cd01ce22ae02e7ecaf1841bf2b150a5779138a6f01e2983770694c87fe58ea82
-  LICENSE: sha256:56516792e6b9f9a69518c1da7a4f92eeaf76cdd8114f5efb26b20194c57eef80
-  NOTICE: sha256:8f156d6da8578af3961041bee0753c8f66461dbd595862144005e4e0a5772239
+  LICENSE: sha256:bf0ce6ad90d4150a565160c1051d9d1cc162ca5bf34f60a065b41b3b6ccb5fe1
+  NOTICE: sha256:e94661c7f236cf40ea4960dca5f94df4c5bde11aad41115c491377cae10bb46a
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
   SKILL.md: sha256:dad9501ec936b2b5346bd0ec3638d06b3ae1045d7063021af8f7df71a8d0aaf1
   modes/simple/clarify.md: sha256:83cf02d614a9f8c1d411690eb2dad32d7e784f278c1cf12b74a4f64eb7333ca2

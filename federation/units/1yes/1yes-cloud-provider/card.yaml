@@ -1,0 +1,57 @@
+v: 1
+id: "1yes/1yes-cloud-provider"
+title: "Облачный провайдер 1Yes (serverless и кошелёк)"
+summary: "Навык и CLI-инструменты (cloud_client.py, oafcloud.py) для входа в облако 1Yes, управления кошельком (аванс 50 RUB), запуска serverless-приложений по себестоимости и публикации своих контейнеров."
+author: "1yes"
+kind: "skill"
+distribution:
+  code: "open"
+  obtain: "free"
+  execution:
+    - "avatar"
+  pay:
+    - "none"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+rights:
+  takes:
+    - "запросы пользователя к облачным инструментам, файлы/снимки конфигурации для отправки в облако"
+  calls:
+    - "https://cloud.1yes.pro"
+  models: []
+  keeps: "токен доступа ~/.config/1yes/cloud-token.json (права 0600) на компьютере пользователя"
+  requires:
+    - "запуск python3"
+    - "сетевой доступ к cloud.1yes.pro"
+classes:
+  func:
+    - "20812"
+  work:
+    - "analyze"
+    - "develop"
+  sys:
+    - "1c"
+  role:
+    - "2512"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "once"
+      retail: "0.00"
+connections: []
+package:
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1yes-cloud-provider-0.4.0.tar.gz"
+  sha256: "sha256:50278d3a8d7216c1cedc503be14fa5a0f99d10a50edb53d27a075f05e52a5118"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.4.0"
+    date: "2026-11-25"
+    changes: "навык облачного провайдера 1Yes и CLI cloud_client.py / oafcloud.py (единый тариф по себестоимости)"
+    rights_wider: false

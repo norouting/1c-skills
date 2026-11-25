@@ -1,0 +1,108 @@
+v: 1
+id: "1yes/engine-executor"
+title: "Исполнитель кода 1С (serverless)"
+summary: "Бессерверный исполнитель кода 1С без запуска платформы и без базы: факты объекта, проверка ветки, прогон сценариев и отчёты до/после по себестоимости облака."
+author: "1yes"
+kind: "connector"
+distribution:
+  code: "closed"
+  obtain: "free"
+  execution:
+    - "cloud:1yes"
+  pay:
+    - "usage"
+license:
+  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  change:
+    date: "2029-11-25"
+    license: "Apache-2.0"
+  behind:
+    - name: "1yes-engine"
+      owner: "1yes"
+      license: "BUSL-1.1"
+      delivery: "gateway"
+      change:
+        date: "2029-11-25"
+        license: "Apache-2.0"
+rights:
+  takes:
+    - "снимок или идентификатор конфигурации 1С, параметры сценария и имя объекта"
+  calls:
+    - "https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor"
+  models: []
+  keeps: "результат не хранит; ведёт журнал списаний кошелька и кэш упакованных снимков конфигурации"
+  requires:
+    - "авторизация в облаке 1Yes и положительный баланс кошелька (аванс 50.00 RUB новым пользователям)"
+classes:
+  func:
+    - "20812"
+    - "20814"
+  work:
+    - "analyze"
+    - "test"
+  sys:
+    - "1c"
+  role:
+    - "2512"
+    - "2519"
+price:
+  currency: "RUB"
+  tax: "included"
+  units:
+    - unit: "minute"
+      op: "run_scenario"
+      retail: "0.8848"
+      cloud: "0.8848"
+      license: "0.00"
+    - unit: "minute"
+      op: "object_facts"
+      retail: "0.8848"
+      cloud: "0.8848"
+      license: "0.00"
+    - unit: "minute"
+      op: "check_branch"
+      retail: "0.8848"
+      cloud: "0.8848"
+      license: "0.00"
+gateway:
+  url: "https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor"
+  protocol: "mcp"
+ops:
+  - op: "run_scenario"
+    unit: "minute"
+    estimate: "ceiling"
+    ceiling_units: 5
+    class: "serverless"
+    cores: 4
+    ram_gb: 8
+    step: "1s"
+    timeout: "300s"
+    free_ops:
+      - "wallet_status"
+  - op: "object_facts"
+    unit: "minute"
+    estimate: "ceiling"
+    ceiling_units: 2
+    class: "serverless"
+    cores: 4
+    ram_gb: 8
+    step: "1s"
+    timeout: "120s"
+  - op: "check_branch"
+    unit: "minute"
+    estimate: "ceiling"
+    ceiling_units: 5
+    class: "serverless"
+    cores: 4
+    ram_gb: 8
+    step: "1s"
+    timeout: "300s"
+jurisdictions:
+  - "RU"
+regulated: "none"
+complaints: "crew@1yes.pro"
+versions:
+  - version: "0.4.0"
+    date: "2026-11-25"
+    changes: "бессерверный исполнитель 1С по себестоимости облака (единый тариф, без разделения тёплый/холодный)"
+    rights_wider: false

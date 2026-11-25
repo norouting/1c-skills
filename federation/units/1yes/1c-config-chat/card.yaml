@@ -46,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.3.0/1c-config-chat-0.3.0.tar.gz"
-  sha256: "sha256:fc24823ae54ba5729a4c02381975698ac3093d6f3195817425dd9af0b6885bca"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-config-chat-0.4.0.tar.gz"
+  sha256: "sha256:0dafc9d019082e58b935ab469d58f326cb4c96bfdfda6d189516295f1708cc3a"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.3.0"
+  - version: "0.4.0"
     date: "2026-11-25"
     changes: "первая версия"
     rights_wider: false
