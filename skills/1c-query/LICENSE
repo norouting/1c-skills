@@ -1,7 +1,7 @@
 Parameters
 
 Licensor:             ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
-Licensed Work:        1C Query & DCS Reports skill (1yes/1c-query) version 0.4.0.
+Licensed Work:        1C Query & DCS Reports skill (1yes/1c-query) version 0.4.2.
                       The Licensed Work is (c) 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651.
 Additional Use Grant: You may make production use of the Licensed Work, other
                       than a Port, as follows:
@@ -28,7 +28,7 @@ Additional Use Grant: You may make production use of the Licensed Work, other
                       source code, object code, non-public tests or non-public
                       documentation as input, that is offered or used as a
                       substitute for the Licensed Work.
-Change Date:          2029-11-25
+Change Date:          2029-11-27
 Change License:       Apache License, Version 2.0
 
 For information about alternative licensing arrangements for the Licensed Work,

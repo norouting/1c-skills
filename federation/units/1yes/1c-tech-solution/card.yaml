@@ -14,15 +14,16 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "текст требования и вложения человека"
     - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
-  calls: []
+  calls:
+    - "удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или cloud-mcp в .1c-project.json)"
   models: []
-  keeps: "папку задачи в рабочей папке человека, пока он её не удалит; вне неё ничего не хранит и никуда не отправляет"
+  keeps: "папку задачи в рабочей папке человека, пока он её не удалит; секреты не сохраняет"
   requires:
     - "чтение каталога выгрузки"
     - "запись в рабочую папку"
@@ -46,14 +47,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-tech-solution-0.4.0.tar.gz"
-  sha256: "sha256:3476659818bea79c0af6b3d3571b1a289e766c330da5bf687e03682a64050648"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-tech-solution-0.4.2.tar.gz"
+  sha256: "sha256:f49b75e1db6c9d53611042740d092a396ec1aa28abd693e0c72d013748d00372"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

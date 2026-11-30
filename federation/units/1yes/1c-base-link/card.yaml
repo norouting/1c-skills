@@ -14,12 +14,13 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "вопросы по настройкам и данным живой базы 1С"
-  calls: []
+  calls:
+    - "локальный или подключённый пользователем read-only шлюз к живой базе 1С"
   models: []
   keeps: "ничего: база остаётся у пользователя, запросы выполняются только на чтение"
   requires:
@@ -43,14 +44,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-base-link-0.4.0.tar.gz"
-  sha256: "sha256:58f546063fd7213699e12a7cdad852d76d848e6dd970e1c7eeabcce95275a035"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-base-link-0.4.2.tar.gz"
+  sha256: "sha256:376df12f98a3de5bea9c6cf27c05c84ca83f566495ab73ca05358b50849d9489"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

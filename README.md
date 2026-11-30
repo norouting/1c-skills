@@ -1,5 +1,11 @@
 # Навыки 1С для агентов
 
+[Мастер подключения](docs/federation/1c/index.md) · [Документация инструментов](docs/index.md) · [Каталог Облака 1Yes](https://cloud.1yes.pro/units) · [Релиз v0.4.2](https://github.com/norouting/1c-skills/releases/tag/v0.4.2)
+
+- [Граф конфигурации 1С](docs/federation/graph-index/index.md) и [контракт OpenAPI](docs/federation/graph-index/openapi.yaml).
+- [Облачный исполнитель 1С](docs/federation/engine-executor/index.md) и [контракт OpenAPI](docs/federation/engine-executor/openapi.yaml).
+- [Установщик локального исполнителя](skills/1c-engine-local/SKILL.md) и [бинарники 1Yes Engine](https://github.com/norouting/1yes-engine/releases/tag/v0.4.2).
+
 Модульный набор навыков для ИИ-агента (Claude Code, Codex и любого агента, который читает `SKILL.md`), разделённый на 3 уровня: точки входа, профильные рабочие навыки и источники данных. Базы 1С, сети и сторонних сервисов базовый набор не требует: всё о конфигурации берётся из её выгрузки у человека.
 
 ### Уровень 0 · Точки входа

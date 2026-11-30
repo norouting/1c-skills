@@ -14,15 +14,17 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "путь к git-репо выгрузки конфигурации"
     - "параметры локального бинарника или удалённого коннектора"
-  calls: []
+  calls:
+    - "https://cloud.1yes.pro (при выборе облачного исполнителя)"
+    - "удалённый HTTP MCP-сервер пользователя (при выборе remote-mcp)"
   models: []
-  keeps: "манифест .1c-project.json без секретов в корне проекта; токены остаются в окружении или файле"
+  keeps: "манифест .1c-project.json без секретов в корне проекта; токены остаются в переменных окружения или файле пользователя"
   requires:
     - "чтение git-репо конфигурации"
     - "запись .1c-project.json"
@@ -46,14 +48,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-executor-setup-0.4.0.tar.gz"
-  sha256: "sha256:2dff9d52fc523044a2eeabd374bd9bf0be4f67e3848d7f9505951b938d0dcaa9"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-executor-setup-0.4.2.tar.gz"
+  sha256: "sha256:f18cc2cccc5b08f8ab3eaa47ab9281c9a6db0a8c2d19a87e6a9f325805f2d410"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

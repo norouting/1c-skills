@@ -38,6 +38,8 @@ license: BUSL-1.1 AND LicenseRef-OAF-AC-1.0 (LICENSE, RIDER.md, AGENTS.md)
 | Оглавление процедур и функций модуля со строками | `python3 <папка навыка>/scripts/cfg.py <выгрузка> procs Document.ЗаказКлиента --module object` |
 | Роли с правами на объект и условия RLS | `python3 <папка навыка>/scripts/cfg.py <выгрузка> rights Document.ЗаказКлиента --conditions` |
 
+**Поверх метаданных — факты кода (`object_facts`).** `cfg.py` разбирает структуру XML и список процедур; если подключён исполнитель кода ([`1c-executor-setup`](../1c-executor-setup/SKILL.md)), сразу подгружай карточку фактов (`executor.py run facts --repo <репо> --object Документ.ЗаказКлиента`): она за секунды добавляет к метаданным 6 видов фактов с `path:line`, `procedure`, `field`, `value`, `conditions` (включая расширения; кешируется на диске) — `required`, `register`, `read`, `write` (кто и при каких условиях заполняет поля), `validation` (`Отказ = Истина` и условия блокировки) и `movement` (формируемые движения).
+
 ## 4. Облачный индекс (если подключён провайдер)
 
 Если у пользователя подключён навык/плагин облачной индексации:

@@ -1,7 +1,7 @@
 v: 1
 id: "1yes/1c-config-chat"
 title: "Чат с конфигурацией 1С"
-summary: "Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или git-репо, опциональный индекс, опциональный локальный или облачный serverless-исполнитель и опциональный шлюз к живой базе 1С."
+summary: "Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или git-репо, опциональная индексация графа конфигурации, опциональный облачный или локальный исполнитель и опциональный шлюз к живой базе 1С."
 author: "1yes"
 kind: "skill"
 distribution:
@@ -14,15 +14,21 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
     - "вопросы пользователя по конфигурации 1С"
-  calls: []
+  calls:
+    - "https://cloud.1yes.pro"
+    - "https://tools.1yes.pro (облачный исполнитель и MCP графа)"
+    - "https://app.1yes.pro (вход в аккаунт 1Yes)"
+    - "адрес контура, выбранный через ONE_YES_CLOUD_URL"
+    - "git-репозиторий конфигурации, указанный пользователем (GitLab/GitHub/Git)"
+    - "удалённый HTTP MCP-исполнитель или шлюз живой базы 1С (если подключены пользователем)"
   models: []
-  keeps: "ничего вне рабочей папки пользователя; токены доступа не сохраняет в проект"
+  keeps: "локальный клон выгрузки, манифест .1c-project.json без секретов и токен входа в Облако 1Yes в ~/.config/1yes/cloud-token.json (права 0600, до выхода или отзыва)"
   requires:
     - "чтение каталога выгрузки"
     - "запуск python3"
@@ -46,14 +52,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-config-chat-0.4.0.tar.gz"
-  sha256: "sha256:0dafc9d019082e58b935ab469d58f326cb4c96bfdfda6d189516295f1708cc3a"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-config-chat-0.4.2.tar.gz"
+  sha256: "sha256:a50d767e3cf632a95f6faaafb2656f1b3637c3834086d9346fa5bd4a65fcf4d4"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

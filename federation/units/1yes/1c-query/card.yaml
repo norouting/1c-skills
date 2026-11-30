@@ -14,15 +14,16 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "вопрос или задача по данным/отчёту"
     - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
-  calls: []
+  calls:
+    - "удалённый HTTP MCP-исполнитель и шлюз к живой базе 1С, если их подключил пользователь"
   models: []
-  keeps: "текст запроса в рабочей папке или ответе; никуда не отправляет"
+  keeps: "текст запроса в рабочей папке или ответе; секреты не сохраняет"
   requires:
     - "чтение каталога выгрузки"
     - "запуск python3"
@@ -46,14 +47,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-query-0.4.0.tar.gz"
-  sha256: "sha256:8c275730fca2ba873be30ca421ca0eb491490ecedd73d893aa4db6b85e86951d"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-query-0.4.2.tar.gz"
+  sha256: "sha256:04e8a7999eba6ded2f3d7b634f6016bf7243be736408aaf7b98908999f703537"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

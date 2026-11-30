@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 # SPDX-FileCopyrightText: 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
 # Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
-# Change Date: 2029-11-25. Change License: Apache-2.0.
+# Change Date: 2029-11-27. Change License: Apache-2.0.
 # OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
 """Папка задачи технического решения 1С: завести, собрать задание этапа, выбрать вариант решения, собрать документы.
 
@@ -137,11 +137,16 @@ def sources_lines(data: dict) -> str:
         main_dir = roots[0]
         extensions = "".join(f"- расширение – `{r}`, внутри та же раскладка;\n" for r in roots[1:])
         script = f"python3 {SKILL_DIR / 'scripts' / 'cfg.py'} {tree / main_dir if main_dir else tree}"
+        facts = f"python3 {SKILL_DIR / 'scripts' / 'executor.py'} run facts --repo {tree}"
         return (
             f"Конфигурация задачи – выгрузка конфигуратора на диске в каталоге `{tree}`, корень `{main_dir or './'}`:\n"
             f"{DUMP_LAYOUT.format(m=main_dir)}{extensions}"
             f"Инструментов конфигурации у тебя нет – всё по выгрузке. Метаданные – скриптом навыка `{script} <команда>` "
-            f"(команды – в инструкции этапа, раздел 3.4), код и XML – встроенными Glob, Grep и Read. {CODE_RULES}"
+            f"(команды – в инструкции этапа, раздел 3.4), код и XML – встроенными Glob, Grep и Read. "
+            f"Факты кода объекта (`object_facts`, если в `{tree}` подключён исполнитель): `{facts} --object <Тип.Имя> [--refresh]` "
+            f"— за один кешируемый вызов отдаёт 6 видов фактов (`required`, `register`, `read`, `write`, `validation`, `movement` "
+            f"с `path:line`, `procedure`, `field`, `value`, `conditions`, включая расширения); код выхода 4 = исполнитель не подключён, "
+            f"работай по выгрузке без него. {CODE_RULES}"
             f"Адрес кода в тексте – путь от корня выгрузки без `{tree}/` и строки: "
             f"`{main_dir}Documents/<Имя>/Ext/ObjectModule.bsl:120-140`. Каталог на диске в тексте не упоминай.\n\n"
         )

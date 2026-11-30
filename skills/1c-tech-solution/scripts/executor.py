@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: BUSL-1.1
 # SPDX-FileCopyrightText: 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
 # Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
-# Change Date: 2029-11-25. Change License: Apache-2.0.
+# Change Date: 2029-11-27. Change License: Apache-2.0.
 # OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
 """Универсальный адаптер исполнителя кода 1С и манифеста подключений проекта (.1c-project.json).
 
-Один интерфейс для локального бинарника (`local-cli`), локального MCP (`local-mcp`, stdio)
-и удалённого MCP (`remote-mcp`, HTTP POST /mcp с Bearer-токеном: свой сервер, туннель или облачный сервис).
-Секреты в манифест не записываются – хранятся только имя переменной окружения (`token_env`) или путь к файлу (`token_file`).
+Один интерфейс для локального бинарника (`local-cli`), локального MCP (`local-mcp`, stdio),
+удалённого MCP на своём сервере (`remote-mcp`, HTTP POST /mcp с Bearer-токеном)
+и управляемого облачного провайдера MCP (`cloud-mcp`, HTTP POST /mcp с Bearer-токеном и передачей `config_name`).
+Секреты в манифест не записываются – хранятся только имя переменной окружения (`token_env`) или путь к файлу (`token_file`, plain или JSON `{"token": "..."}`).
 
 Коды выхода:
   0 – выполнено без дефектов конфигурации
@@ -42,6 +43,8 @@ EXIT_UNAVAILABLE = 4
 
 CMD_TO_TOOL = {
     "info": "repo_info",
+    "wallet": "wallet_status",
+    "facts": "object_facts",
     "check": "check_branch",
     "check-code": "check_code",
     "check-steps": "check_steps",
@@ -55,6 +58,7 @@ CMD_TO_TOOL = {
 }
 
 CLI_CAPABILITIES = [
+    "object_facts",
     "check_branch",
     "run_scenario",
     "build_report",
@@ -151,10 +155,17 @@ def resolve_token(conn: dict[str, Any]) -> str:
                 "executor_unavailable",
                 f"файл токена не найден: {p}",
             )
-        val = p.read_text(encoding="utf-8").strip()
-        if not val:
+        raw = p.read_text(encoding="utf-8").strip()
+        if not raw:
             raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", f"файл токена пуст: {p}")
-        return val
+        if raw.startswith("{"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict) and parsed.get("token"):
+                    return str(parsed["token"]).strip()
+            except json.JSONDecodeError:
+                pass
+        return raw
     token_env = str(conn.get("token_env") or "").strip()
     if token_env:
         val = os.environ.get(token_env, "").strip()
@@ -255,6 +266,12 @@ def _mcp_http_call(url: str, token: str, config_name: str, req: dict[str, Any]) 
                 "executor_unavailable",
                 f"удалённый MCP отклонил доступ ({exc.code}): {body}",
             ) from exc
+        if exc.code == 402:
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "insufficient_balance",
+                f"недостаточно средств у облачного MCP (402): {body}",
+            ) from exc
         raise AdapterError(
             EXIT_UNAVAILABLE,
             "executor_unavailable",
@@ -336,10 +353,10 @@ def probe_connector(conn: dict[str, Any], project: dict[str, Any], manifest_path
             "dirty": bool(info_data.get("dirty", False)),
         }
 
-    if mode == "remote-mcp":
+    if mode in ("remote-mcp", "cloud-mcp"):
         url = str(conn.get("url") or "").strip()
         if not url:
-            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "для remote-mcp нужен url")
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"для {mode} нужен url")
         token = resolve_token(conn)
         repo_id = str(project.get("config_name") or "")
         init = _mcp_http_call(
@@ -354,19 +371,22 @@ def probe_connector(conn: dict[str, Any], project: dict[str, Any], manifest_path
         tools = [t["name"] for t in listed.get("result", {}).get("tools", []) if isinstance(t, dict) and "name" in t]
         info_data: dict[str, Any] = {}
         if "repo_info" in tools:
+            info_args = {"config_name": repo_id} if (mode == "cloud-mcp" and repo_id) else {}
             info_resp = _mcp_http_call(
                 url,
                 token,
                 repo_id,
-                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "repo_info", "arguments": {}}},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "repo_info", "arguments": info_args}},
             )
             info_res = info_resp.get("result", {})
-            if not info_res.get("isError"):
+            if info_res.get("isError"):
                 text = "".join(c.get("text", "") for c in info_res.get("content", []) if isinstance(c, dict))
-                try:
-                    info_data = json.loads(text)
-                except json.JSONDecodeError:
-                    info_data = {}
+                raise AdapterError(EXIT_UNAVAILABLE, "executor_unavailable", text or "repo_info отклонил доступ")
+            text = "".join(c.get("text", "") for c in info_res.get("content", []) if isinstance(c, dict))
+            try:
+                info_data = json.loads(text)
+            except json.JSONDecodeError:
+                info_data = {}
         return {
             "engine_version": str(init.get("result", {}).get("serverInfo", {}).get("version") or info_data.get("version") or ""),
             "capabilities": tools,
@@ -429,9 +449,11 @@ def run_tool(
         )
         by_id = {r.get("id"): r for r in resps}
         reply = by_id.get(2) or {}
-    elif mode == "remote-mcp":
+    elif mode in ("remote-mcp", "cloud-mcp"):
         token = resolve_token(conn)
         repo_id = str(project.get("config_name") or "")
+        if mode == "cloud-mcp" and repo_id and tool_name != "wallet_status":
+            mcp_args.setdefault("config_name", repo_id)
         reply = _mcp_http_call(
             str(conn["url"]),
             token,
@@ -483,11 +505,25 @@ def _run_local_cli(
             )
 
     cmd = [binary, "local", cmd_name, str(repo_root)]
-    if cmd_name in ("scenario", "report", "form", "explain"):
+    if cmd_name in ("facts", "scenario", "report", "form", "explain"):
         obj = str(args_dict.get("object") or "").strip()
         if not obj:
             raise AdapterError(EXIT_INPUT_ERROR, "input_error", "нужен --object")
         cmd.append(obj)
+    if cmd_name == "facts":
+        src = str(project.get("src") or "").strip()
+        if src and src not in (".", "src/cf"):
+            cmd += ["--src", src]
+        if conn.get("state"):
+            cmd += ["--state", str(conn["state"])]
+        if args_dict.get("refresh"):
+            cmd.append("--refresh")
+        if expected_sha:
+            cmd += ["--expected-sha", expected_sha]
+        proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=300)
+        if proc.returncode == 0:
+            return EXIT_OK, proc.stdout.strip()
+        raise AdapterError(EXIT_INPUT_ERROR, "input_error", (proc.stderr or proc.stdout).strip())
     if args_dict.get("branch"):
         cmd += ["--branch", str(args_dict["branch"])]
     main_branch = str(args_dict.get("main") or project.get("main") or "")
@@ -539,7 +575,7 @@ def cmd_init(args: argparse.Namespace) -> int:
             "config_name": args.config_name or args.name or git_info["name"],
         }
     else:
-        if args.mode != "remote-mcp":
+        if args.mode not in ("remote-mcp", "cloud-mcp"):
             raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"{repo} не является git-репозиторием")
         project = {
             "name": args.name or args.config_name or repo.name,
@@ -560,9 +596,9 @@ def cmd_init(args: argparse.Namespace) -> int:
             conn["profile"] = str(Path(args.profile).expanduser().resolve())
         if args.state:
             conn["state"] = str(Path(args.state).expanduser().resolve())
-    elif args.mode == "remote-mcp":
+    elif args.mode in ("remote-mcp", "cloud-mcp"):
         if not args.url:
-            raise AdapterError(EXIT_INPUT_ERROR, "input_error", "для --mode remote-mcp обязателен --url")
+            raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"для --mode {args.mode} обязателен --url")
         conn["url"] = args.url
         if args.token_env:
             conn["token_env"] = args.token_env
@@ -637,7 +673,7 @@ def cmd_mcp_config(args: argparse.Namespace) -> int:
     if mode == "local-mcp":
         cmd = build_local_mcp_cmd(conn, project, manifest_path)
         entry = {"command": cmd[0], "args": cmd[1:]}
-    elif mode == "remote-mcp":
+    elif mode in ("remote-mcp", "cloud-mcp"):
         url = str(conn.get("url") or "")
         repo_id = str(project.get("config_name") or "")
         if repo_id and "config_name=" not in url:
@@ -694,6 +730,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         extra["query"] = args.query
     if args.node:
         extra["node"] = args.node
+    if args.refresh:
+        extra["refresh"] = True
 
     code, text = run_tool(manifest_path, manifest, args.op, extra)
     print(text)
@@ -706,9 +744,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     pi = sub.add_parser("init", help="проверить исполнитель и сохранить .1c-project.json")
     pi.add_argument("--repo", default=".", help="путь к git-репо конфигурации")
-    pi.add_argument("--mode", choices=("local-mcp", "local-cli", "remote-mcp"), required=True)
+    pi.add_argument("--mode", choices=("local-mcp", "local-cli", "remote-mcp", "cloud-mcp"), required=True)
     pi.add_argument("--binary", default="engine", help="путь к бинарнику исполнителя (для local-*)")
-    pi.add_argument("--url", default="", help="адрес HTTP /mcp (для remote-mcp)")
+    pi.add_argument("--url", default="", help="адрес HTTP /mcp (для remote-mcp и cloud-mcp)")
     pi.add_argument("--token-env", default="", help="имя переменной окружения с Bearer-токеном")
     pi.add_argument("--token-file", default="", help="путь к файлу с Bearer-токеном")
     pi.add_argument("--repository-id", default="", help="имя репо для MCP")
@@ -749,6 +787,7 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--feature-file", default="", help="файл .feature Vanessa (для check-steps)")
     pr.add_argument("--query", default="", help="поисковый запрос (для flow-find)")
     pr.add_argument("--node", default="", help="ключ группы схемы (для flow-expand)")
+    pr.add_argument("--refresh", action="store_true", help="пересобрать кеш фактов объекта (для facts)")
     pr.set_defaults(func=cmd_run)
     return p
 

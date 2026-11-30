@@ -14,15 +14,16 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "задача или техническое решение"
     - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека в git-репо"
-  calls: []
+  calls:
+    - "удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или cloud-mcp в .1c-project.json)"
   models: []
-  keeps: "правку в ветке репо конфигурации человека и файл итога; никуда не отправляет"
+  keeps: "правку в ветке репо конфигурации человека и файл итога; секреты не сохраняет"
   requires:
     - "чтение и запись в репо конфигурации"
     - "git: ветка и коммит"
@@ -46,14 +47,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-developer-0.4.0.tar.gz"
-  sha256: "sha256:fc3902270fc1dfa209496357a3584a89c668910dec62a9b84e007ebdd58b5391"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-developer-0.4.2.tar.gz"
+  sha256: "sha256:7806b0cafebde99e6d7d772f5ecce9d51636af7954871391520c2aa0cf02e28c"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false

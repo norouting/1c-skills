@@ -14,15 +14,16 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-25"
+    date: "2029-11-27"
     license: "Apache-2.0"
 rights:
   takes:
     - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
     - "ссылка на git-репозиторий конфигурации (опционально)"
-  calls: []
+  calls:
+    - "git-репозиторий конфигурации, указанный пользователем (GitLab, GitHub или свой Git-сервер)"
   models: []
-  keeps: "локальный клон выгрузки в рабочей папке пользователя; секреты не сохраняет"
+  keeps: "локальный клон выгрузки в рабочей папке пользователя; токены и пароли не сохраняет"
   requires:
     - "чтение каталога выгрузки"
     - "запуск python3"
@@ -45,14 +46,14 @@ price:
       retail: "0.00"
 connections: []
 package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.0/1c-config-index-0.4.0.tar.gz"
-  sha256: "sha256:8210a054070071d32231c4e6b37af9330d3bc035ceb74ad014c39fa4a3813536"
+  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-config-index-0.4.2.tar.gz"
+  sha256: "sha256:75f50fb0fa5ef6574133c58aa69ad3f3bd33d1146b9a53ecd901497647b72b78"
 jurisdictions:
   - "RU"
 regulated: "none"
 complaints: "crew@1yes.pro"
 versions:
-  - version: "0.4.0"
-    date: "2026-11-25"
-    changes: "первая версия"
+  - version: "0.4.2"
+    date: "2026-11-27"
+    changes: "обновление руководств и пакета навыка"
     rights_wider: false
