@@ -22,6 +22,7 @@ rights:
   calls:
     - "https://github.com/norouting/1yes-engine (бинарник и SHA256SUMS)"
     - "GitHub Releases CDN (скачивание бинарника)"
+    - "другой GitHub-репозиторий релизов, только если пользователь указал ONE_YES_ENGINE_REPO"
   models: []
   keeps: "бинарник в ~/.local/bin/engine и, при наличии BB_DATA_DIR, в каталоге ББ"
   requires:

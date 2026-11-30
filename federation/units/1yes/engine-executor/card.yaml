@@ -1,7 +1,7 @@
 v: 1
 id: "1yes/engine-executor"
 title: "Исполнитель кода 1С (облако)"
-summary: "Облачный исполнитель кода 1С без запуска платформы и без базы: факты объекта, проверка ветки, прогон сценариев и отчёты до/после с посекундной оплатой."
+summary: "Облачный исполнитель кода 1С без запуска платформы и без базы: факты объекта и прогон сценариев с посекундной оплатой."
 author: "1yes"
 kind: "connector"
 distribution:
@@ -22,15 +22,16 @@ license:
       license: "BUSL-1.1"
       delivery: "gateway"
       change:
-        date: "2029-11-30"
+        date: "2029-11-17"
         license: "Apache-2.0"
 rights:
   takes:
-    - "снимок или идентификатор конфигурации 1С, параметры сценария и имя объекта"
+    - "идентификатор доступной конфигурации 1С, имя объекта, параметры и значения сценария"
   calls:
-    - "https://tools.1yes.pro/federation/engine-executor/mcp"
+    - "https://tools.1yes.pro/federation/engine-executor/mcp и HTTP-шлюз этого же коннектора"
+    - "облачный исполнитель 1Yes и хранилище снимков кода доступных конфигураций 1С"
   models: []
-  keeps: "результат не хранит; ведёт журнал списаний кошелька и кэш упакованных снимков конфигурации"
+  keeps: "журнал списаний кошелька 1Yes (счёт, операция, время, длительность и сумма) и кэш упакованных снимков конфигурации. Ответ возвращается вызывающему."
   requires:
     - "авторизация в облаке 1Yes и положительный баланс кошелька (аванс 50.00 RUB новым пользователям)"
 classes:
@@ -67,16 +68,8 @@ ops:
     timeout: "300s"
     free_ops:
       - "wallet_status"
+      - "repo_info"
   - op: "object_facts"
-    unit: "minute"
-    estimate: "ceiling"
-    ceiling_units: 2
-    class: "serverless"
-    cores: 4
-    ram_gb: 8
-    step: "1s"
-    timeout: "120s"
-  - op: "check_branch"
     unit: "minute"
     estimate: "ceiling"
     ceiling_units: 5
@@ -92,5 +85,5 @@ complaints: "crew@1yes.pro"
 versions:
   - version: "0.4.2"
     date: "2026-11-30"
-    changes: "облачный исполнитель 1С с посекундной оплатой (факты объекта, сценарии, проверки веток)"
+    changes: "облачный исполнитель 1С с посекундной оплатой (факты объекта и сценарии)"
     rights_wider: false

@@ -20,3 +20,36 @@
 1. Ветка от `main`, правка минимальная, в стиле соседнего кода; скрипты – только стандартная библиотека Python 3.9+.
 2. В описании – что было не так или чего не хватало, на какой конфигурации проверено.
 3. Правку смотрит правообладатель; принятая уходит в следующую версию навыка.
+
+## Пакеты для реестра федерации
+
+Сборка принимает уже проверенные исходники и карточки из этой ветки. Для инструмента сборки нужны Python 3.9+,
+PyYAML и OpenSSH с поддержкой `ssh-keygen -Y`.
+
+```sh
+python3 tools/federation_release.py prepare 0.4.3 /tmp/1c-skills-043-signing
+```
+
+Подписант 1Yes добавляет рядом с каждым `manifest.yaml` подпись `manifest.sig`. Подписывается точное содержимое
+файла в пространстве имён `oaf`, зарегистрированным ключом автора. На компьютере подписанта:
+
+```sh
+for manifest in /tmp/1c-skills-043-signing/skills/*/manifest.yaml; do
+  ssh-keygen -Y sign -n oaf -f "$OAF_PARTICIPANT_KEY" "$manifest" || exit 1
+  mv "$manifest.sig" "${manifest%.yaml}.sig" || exit 1
+done
+```
+
+Используйте актуальную запись `registry/participants/1yes.yaml` из основной ветки официального реестра и
+фактическую дату публикации:
+
+```sh
+python3 tools/federation_release.py finalize /tmp/1c-skills-043-signing /tmp/1c-skills-043-release \
+  --participant "$OAF_REGISTRY/registry/participants/1yes.yaml" --date "$(date +%F)"
+```
+
+Сборка сверяет содержимое, подключения и подписи по ключам из реестра. В `release/` лежат архивы и
+`SHA256SUMS`, в `registry/units/1yes/` лежат карточки. Перед публикацией проверьте карточки
+`tools/check_registry.py` из федерации. После публикации скачайте каждый архив без входа и сверьте
+SHA-256 с его карточкой. Для подачи нужна отдельная заявка на каждую единицу. Правки архива после
+публикации требуют нового номера версии.
