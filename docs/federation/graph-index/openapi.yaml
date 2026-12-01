@@ -15,7 +15,7 @@ info:
     прекращается), запросы к графу — 0 ₽. По конкретной конфигурации итог может немного отличаться.
 
     MCP и HTTP-шлюз уже работают прямо на https://tools.1yes.pro/federation/graph-index/ (MCP: /mcp/templatize,
-    /mcp/entrypoints; HTTP: /v1/*, /oaf/v1/quote; прямой адрес Облака 1Yes: https://cloud.dev.2yes.pro/cloud/v1/graphs/*).
+    /mcp/entrypoints; HTTP: /v1/*, /oaf/v1/quote; прямой адрес Облака 1Yes: https://cloud.1yes.pro/cloud/v1/graphs/*).
   license:
     name: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
     identifier: BUSL-1.1
@@ -33,7 +33,7 @@ info:
 servers:
   - url: https://tools.1yes.pro/federation/graph-index
     description: Основной шлюз 1yes/graph-index (MCP /mcp/{templatize,entrypoints}, HTTP /v1/*, /oaf/v1/quote)
-  - url: https://cloud.dev.2yes.pro
+  - url: https://cloud.1yes.pro
     description: Прямой адрес Облака 1Yes (кошелёк с 50 ₽ аванса)
 
 x-mcp:

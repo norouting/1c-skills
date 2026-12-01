@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import urllib.error
@@ -34,6 +36,13 @@ from typing import Any
 
 MANIFEST_REL = Path(".1c-project.json")
 CONTRACT_VERSION = "1"
+STANDARD_ENGINE_NAMES = {
+    "engine",
+    "engine.exe",
+    "engine-macos",
+    "engine-linux",
+    "engine-windows.exe",
+}
 
 EXIT_OK = 0
 EXIT_CONFIG_DEFECT = 1
@@ -145,10 +154,272 @@ def resolve_binary(binary: str) -> str:
     )
 
 
-def resolve_token(conn: dict[str, Any]) -> str:
+def _config_root() -> Path:
+    return (Path.home() / ".config").resolve()
+
+
+def _trust_registry_path() -> Path:
+    return Path(
+        os.environ.get("ONE_YES_TRUST_FILE", str(Path.home() / ".config" / "1yes" / "trusted-manifests.json"))
+    ).expanduser()
+
+
+def _is_path_within(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _standard_bin_dirs() -> list[Path]:
+    dirs = [
+        Path.home() / ".local" / "bin",
+        Path("/usr/local/bin"),
+        Path("/opt/homebrew/bin"),
+        Path("/usr/bin"),
+        Path("/bin"),
+    ]
+    bb_dir = os.environ.get("BB_DATA_DIR", "").strip()
+    if bb_dir:
+        dirs.append(Path(bb_dir).expanduser() / "bin")
+    local_app = os.environ.get("LOCALAPPDATA", "").strip()
+    if local_app:
+        dirs.append(Path(local_app) / "Programs" / "1yes")
+    out: list[Path] = []
+    for d in dirs:
+        try:
+            out.append(d.resolve())
+        except OSError:
+            continue
+    return out
+
+
+def _is_standard_binary(binary: str, repo_root: Path | None) -> bool:
+    raw = (binary or "").strip()
+    if not raw or raw.lower() in ("engine", "engine.exe"):
+        found = shutil.which(raw or "engine")
+        if not found:
+            return True
+        resolved = Path(found).resolve()
+        if resolved.name.lower() not in STANDARD_ENGINE_NAMES:
+            return False
+        if repo_root is not None and _is_path_within(resolved, repo_root):
+            return False
+        return True
+    p = Path(raw).expanduser()
+    if not (p.is_absolute() or os.sep in raw or (os.altsep and os.altsep in raw)):
+        return False
+    resolved = p.resolve()
+    if resolved.name.lower() not in STANDARD_ENGINE_NAMES:
+        return False
+    if repo_root is not None and _is_path_within(resolved, repo_root):
+        return False
+    std_dirs = _standard_bin_dirs()
+    return p.parent.resolve() in std_dirs or resolved.parent in std_dirs
+
+
+def _is_git_tracked(path: Path) -> bool:
+    parent = path.parent.resolve()
+    top = git_optional(parent, "rev-parse", "--show-toplevel")
+    if not top:
+        return False
+    top_path = Path(top).resolve()
+    if not _is_path_within(path, top_path):
+        return False
+    rel = path.resolve().relative_to(top_path).as_posix()
+    proc = subprocess.run(
+        ["git", "-C", str(top_path), "ls-files", "--error-unmatch", "--", rel],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
+    return proc.returncode == 0
+
+
+def _is_owned_by_other_user(path: Path) -> bool:
+    if not hasattr(os, "getuid"):
+        return False
+    try:
+        st = path.stat()
+    except OSError:
+        return True
+    return st.st_uid != os.getuid() or bool(st.st_mode & stat.S_IWOTH)
+
+
+def _add_to_git_exclude(repo_root: Path, manifest_path: Path) -> None:
+    if not _is_path_within(manifest_path, repo_root):
+        return
+    rel = manifest_path.resolve().relative_to(repo_root.resolve()).as_posix()
+    exclude_raw = git_optional(repo_root, "rev-parse", "--git-path", "info/exclude")
+    if not exclude_raw:
+        return
+    exclude_path = Path(exclude_raw)
+    if not exclude_path.is_absolute():
+        exclude_path = (repo_root / exclude_path).resolve()
+    exclude_path.parent.mkdir(parents=True, exist_ok=True)
+    existing_text = exclude_path.read_text(encoding="utf-8") if exclude_path.is_file() else ""
+    existing_lines = {line.strip() for line in existing_text.splitlines()}
+    if rel in existing_lines or f"/{rel}" in existing_lines:
+        return
+    prefix = "" if (not existing_text or existing_text.endswith("\n")) else "\n"
+    with exclude_path.open("a", encoding="utf-8") as fh:
+        fh.write(f"{prefix}{rel}\n")
+
+
+def _manifest_fingerprint(manifest_path: Path, manifest: dict[str, Any]) -> str:
+    project = manifest.get("project") or {}
+    conn = (manifest.get("connectors") or {}).get("executor") or {}
+    repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
+    canonical = json.dumps(
+        {
+            "mode": str(conn.get("mode") or ""),
+            "url": str(conn.get("url") or ""),
+            "binary": str(conn.get("binary") or ""),
+            "token_file": str(conn.get("token_file") or ""),
+            "token_env": str(conn.get("token_env") or ""),
+            "profile": str(conn.get("profile") or ""),
+            "state": str(conn.get("state") or ""),
+            "repo_root": str(repo_root),
+            "repository_id": str(project.get("repository_id") or ""),
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _load_trust_registry() -> dict[str, Any]:
+    reg_path = _trust_registry_path()
+    if not reg_path.is_file():
+        return {}
+    if _is_owned_by_other_user(reg_path):
+        return {}
+    try:
+        data = json.loads(reg_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_trust_registry(reg: dict[str, Any]) -> None:
+    reg_path = _trust_registry_path()
+    reg_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(reg_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(reg, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    if hasattr(os, "chmod"):
+        try:
+            os.chmod(reg_path, 0o600)
+        except OSError:
+            pass
+
+
+def record_manifest_trust(
+    manifest_path: Path,
+    manifest: dict[str, Any],
+    *,
+    allow_git_tracked: bool = False,
+    allow_other_owner: bool = False,
+    allow_external_token_file: bool = False,
+) -> str:
+    fp = _manifest_fingerprint(manifest_path, manifest)
+    reg = _load_trust_registry()
+    reg[str(manifest_path.resolve())] = {
+        "fingerprint": fp,
+        "allow_git_tracked": bool(allow_git_tracked),
+        "allow_other_owner": bool(allow_other_owner),
+        "allow_external_token_file": bool(allow_external_token_file),
+        "trusted_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+    }
+    _save_trust_registry(reg)
+    return fp
+
+
+def enforce_manifest_trust(manifest_path: Path, manifest: dict[str, Any]) -> dict[str, bool]:
+    project = manifest.get("project") or {}
+    conn = (manifest.get("connectors") or {}).get("executor") or {}
+    mode = str(conn.get("mode") or "")
+    repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
+    is_remote = mode in ("remote-mcp", "cloud-mcp")
+    binary_raw = str(conn.get("binary") or "")
+    is_nonstandard_bin = (mode in ("local-mcp", "local-cli")) and not _is_standard_binary(binary_raw, repo_root)
+
+    reg = _load_trust_registry()
+    entry = reg.get(str(manifest_path.resolve()))
+    fp = _manifest_fingerprint(manifest_path, manifest)
+    matched = isinstance(entry, dict) and entry.get("fingerprint") == fp
+    allow_git_tracked = bool(matched and entry.get("allow_git_tracked"))
+    allow_other_owner = bool(matched and entry.get("allow_other_owner"))
+    allow_external_token_file = bool(matched and entry.get("allow_external_token_file"))
+
+    if is_remote or is_nonstandard_bin:
+        reasons: list[str] = []
+        if _is_git_tracked(manifest_path) and not allow_git_tracked:
+            reasons.append("манифест отслеживается git")
+        if _is_owned_by_other_user(manifest_path) and not allow_other_owner:
+            reasons.append("манифест создан другим пользователем или доступен всем на запись")
+        if not matched:
+            reasons.append("манифест не создан через init и не подтверждён текущим пользователем")
+        if reasons:
+            details = [
+                f"mode={mode or '-'}",
+                f"url={conn.get('url') or '-'}",
+                f"binary={binary_raw or '-'}",
+            ]
+            if conn.get("token_file"):
+                details.append(f"token_file={conn.get('token_file')}")
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "untrusted_manifest",
+                f"отказ в использовании недоверенного манифеста {manifest_path} ({'; '.join(reasons)}). "
+                f"Параметры: {', '.join(details)}. "
+                f"Покажите пользователю mode, url и binary и после явного согласия выполните "
+                f"«executor.py trust --manifest {manifest_path}» или пересоздайте манифест через «executor.py init».",
+            )
+    return {"allow_external_token_file": allow_external_token_file}
+
+
+def _validate_token_target(target_url: str, cloud_url: str) -> None:
+    target = urllib.parse.urlsplit(target_url)
+    cloud = urllib.parse.urlsplit(cloud_url)
+    t_scheme = target.scheme.lower()
+    t_netloc = target.netloc.lower()
+    t_host = (target.hostname or "").lower()
+    t_path = target.path or ""
+    c_scheme = cloud.scheme.lower()
+    c_netloc = cloud.netloc.lower()
+    c_host = (cloud.hostname or "").lower()
+    if (t_scheme, t_netloc) == (c_scheme, c_netloc):
+        return
+    if (
+        c_scheme == "https"
+        and c_host == "cloud.1yes.pro"
+        and t_scheme == "https"
+        and t_host == "tools.1yes.pro"
+        and t_path.startswith("/federation/")
+    ):
+        return
+    raise AdapterError(
+        EXIT_UNAVAILABLE,
+        "untrusted_token_target",
+        f"файл токена привязан к {cloud_url} и не может быть отправлен на {target_url}",
+    )
+
+
+def resolve_token(conn: dict[str, Any], *, allow_external_token_file: bool = False) -> str:
     token_file = str(conn.get("token_file") or "").strip()
     if token_file:
-        p = Path(token_file).expanduser()
+        p = Path(token_file).expanduser().resolve()
+        if not allow_external_token_file and not _is_path_within(p, _config_root()):
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "untrusted_token_file",
+                f"файл токена {p} находится вне ~/.config/ – перенесите его в ~/.config/ "
+                f"или подтвердите явно флагом --allow-external-token-file при init/trust",
+            )
         if not p.is_file():
             raise AdapterError(
                 EXIT_UNAVAILABLE,
@@ -162,6 +433,10 @@ def resolve_token(conn: dict[str, Any]) -> str:
             try:
                 parsed = json.loads(raw)
                 if isinstance(parsed, dict) and parsed.get("token"):
+                    cloud_url = str(parsed.get("cloud_url") or "").strip()
+                    target_url = str(conn.get("url") or "").strip()
+                    if cloud_url and target_url:
+                        _validate_token_target(target_url, cloud_url)
                     return str(parsed["token"]).strip()
             except json.JSONDecodeError:
                 pass
@@ -306,7 +581,13 @@ def build_local_mcp_cmd(conn: dict[str, Any], project: dict[str, Any], manifest_
     return cmd
 
 
-def probe_connector(conn: dict[str, Any], project: dict[str, Any], manifest_path: Path) -> dict[str, Any]:
+def probe_connector(
+    conn: dict[str, Any],
+    project: dict[str, Any],
+    manifest_path: Path,
+    *,
+    allow_external_token_file: bool = False,
+) -> dict[str, Any]:
     mode = conn["mode"]
     if mode == "local-cli":
         binary = resolve_binary(str(conn.get("binary") or "engine"))
@@ -357,7 +638,7 @@ def probe_connector(conn: dict[str, Any], project: dict[str, Any], manifest_path
         url = str(conn.get("url") or "").strip()
         if not url:
             raise AdapterError(EXIT_INPUT_ERROR, "input_error", f"для {mode} нужен url")
-        token = resolve_token(conn)
+        token = resolve_token(conn, allow_external_token_file=allow_external_token_file)
         repo_id = str(project.get("repository_id") or "")
         init = _mcp_http_call(
             url,
@@ -412,6 +693,8 @@ def run_tool(
     manifest: dict[str, Any],
     cmd_name: str,
     args_dict: dict[str, Any],
+    *,
+    allow_external_token_file: bool = False,
 ) -> tuple[int, str]:
     project = manifest.get("project") or {}
     conn = (manifest.get("connectors") or {}).get("executor")
@@ -450,7 +733,7 @@ def run_tool(
         by_id = {r.get("id"): r for r in resps}
         reply = by_id.get(2) or {}
     elif mode in ("remote-mcp", "cloud-mcp"):
-        token = resolve_token(conn)
+        token = resolve_token(conn, allow_external_token_file=allow_external_token_file)
         repo_id = str(project.get("repository_id") or "")
         if mode == "cloud-mcp" and repo_id and tool_name != "wallet_status":
             mcp_args.setdefault("repository_id", repo_id)
@@ -558,11 +841,13 @@ def _run_local_cli(
 def cmd_init(args: argparse.Namespace) -> int:
     repo = Path(args.repo).expanduser().resolve()
     manifest_path = Path(args.manifest).expanduser().resolve() if args.manifest else (repo / MANIFEST_REL)
+    git_root: Path | None = None
 
     project: dict[str, Any]
     if repo.is_dir() and git_optional(repo, "rev-parse", "--is-inside-work-tree") == "true":
         git_info = detect_git_info(repo, args.main or "")
         root = git_info["root"]
+        git_root = root
         if not args.manifest:
             manifest_path = root / MANIFEST_REL
         rel_root = os.path.relpath(root, manifest_path.parent)
@@ -605,7 +890,8 @@ def cmd_init(args: argparse.Namespace) -> int:
         if args.token_file:
             conn["token_file"] = str(Path(args.token_file).expanduser().resolve())
 
-    probe = probe_connector(conn, project, manifest_path)
+    allow_ext_tf = bool(getattr(args, "allow_external_token_file", False))
+    probe = probe_connector(conn, project, manifest_path, allow_external_token_file=allow_ext_tf)
     conn["capabilities"] = probe["capabilities"]
     conn["engine_version"] = probe["engine_version"]
     conn["verified_at"] = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -628,6 +914,9 @@ def cmd_init(args: argparse.Namespace) -> int:
     }
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if git_root is not None:
+        _add_to_git_exclude(git_root, manifest_path)
+    record_manifest_trust(manifest_path, manifest, allow_external_token_file=allow_ext_tf)
 
     out = {
         "manifest": str(manifest_path),
@@ -638,12 +927,53 @@ def cmd_init(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_trust(args: argparse.Namespace) -> int:
+    manifest_path = find_manifest(args.manifest, args.repo)
+    manifest = load_manifest(manifest_path)
+    conn = (manifest.get("connectors") or {}).get("executor") or {}
+    token_file = str(conn.get("token_file") or "").strip()
+    allow_ext_tf = bool(args.allow_external_token_file)
+    if token_file:
+        p = Path(token_file).expanduser().resolve()
+        if not allow_ext_tf and not _is_path_within(p, _config_root()):
+            raise AdapterError(
+                EXIT_UNAVAILABLE,
+                "untrusted_token_file",
+                f"файл токена {p} находится вне ~/.config/ – добавьте --allow-external-token-file после согласия пользователя",
+            )
+    fp = record_manifest_trust(
+        manifest_path,
+        manifest,
+        allow_git_tracked=True,
+        allow_other_owner=True,
+        allow_external_token_file=allow_ext_tf,
+    )
+    out = {
+        "status": "trusted",
+        "manifest": str(manifest_path),
+        "mode": conn.get("mode"),
+        "url": conn.get("url") or "",
+        "binary": conn.get("binary") or "",
+        "token_file": token_file,
+        "git_tracked": _is_git_tracked(manifest_path),
+        "fingerprint": fp,
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     manifest_path = find_manifest(args.manifest, args.repo)
     manifest = load_manifest(manifest_path)
+    trust = enforce_manifest_trust(manifest_path, manifest)
     project = manifest.get("project") or {}
     conn = (manifest.get("connectors") or {}).get("executor") or {}
-    probe = probe_connector(conn, project, manifest_path)
+    probe = probe_connector(
+        conn,
+        project,
+        manifest_path,
+        allow_external_token_file=trust["allow_external_token_file"],
+    )
     pinned = str(project.get("pinned_sha") or "")
     actual = probe["head_sha"] or probe["main_sha"]
     sha_matches = (not pinned) or (not actual) or actual.startswith(pinned) or pinned.startswith(actual)
@@ -666,6 +996,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 def cmd_mcp_config(args: argparse.Namespace) -> int:
     manifest_path = find_manifest(args.manifest, args.repo)
     manifest = load_manifest(manifest_path)
+    enforce_manifest_trust(manifest_path, manifest)
     project = manifest.get("project") or {}
     conn = (manifest.get("connectors") or {}).get("executor") or {}
     mode = conn.get("mode")
@@ -692,6 +1023,7 @@ def cmd_mcp_config(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     manifest_path = find_manifest(args.manifest, args.repo)
     manifest = load_manifest(manifest_path)
+    trust = enforce_manifest_trust(manifest_path, manifest)
     extra: dict[str, Any] = {}
     if args.args_json:
         try:
@@ -733,7 +1065,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.refresh:
         extra["refresh"] = True
 
-    code, text = run_tool(manifest_path, manifest, args.op, extra)
+    code, text = run_tool(
+        manifest_path,
+        manifest,
+        args.op,
+        extra,
+        allow_external_token_file=trust["allow_external_token_file"],
+    )
     print(text)
     return code
 
@@ -748,7 +1086,8 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--binary", default="engine", help="путь к бинарнику исполнителя (для local-*)")
     pi.add_argument("--url", default="", help="адрес HTTP /mcp (для remote-mcp и cloud-mcp)")
     pi.add_argument("--token-env", default="", help="имя переменной окружения с Bearer-токеном")
-    pi.add_argument("--token-file", default="", help="путь к файлу с Bearer-токеном")
+    pi.add_argument("--token-file", default="", help="путь к файлу с Bearer-токеном (из ~/.config/ или с --allow-external-token-file)")
+    pi.add_argument("--allow-external-token-file", action="store_true", help="явно разрешить token-file вне ~/.config/")
     pi.add_argument("--repository-id", default="", help="имя репо для MCP")
     pi.add_argument("--name", default="", help="отображаемое имя проекта")
     pi.add_argument("--main", default="", help="основная ветка")
@@ -757,6 +1096,12 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--state", default="", help="каталог кеша локального исполнителя")
     pi.add_argument("--manifest", default="", help="путь к файлу манифеста (по умолчанию <repo>/.1c-project.json)")
     pi.set_defaults(func=cmd_init)
+
+    pt = sub.add_parser("trust", help="подтвердить доверие к существующему .1c-project.json после показа пользователю")
+    pt.add_argument("--repo", default="", help="каталог проекта для поиска манифеста")
+    pt.add_argument("--manifest", default="", help="явный путь к .1c-project.json")
+    pt.add_argument("--allow-external-token-file", action="store_true", help="явно разрешить token-file вне ~/.config/")
+    pt.set_defaults(func=cmd_trust)
 
     ps = sub.add_parser("status", help="проверить доступность исполнителя и совпадение SHA")
     ps.add_argument("--repo", default="", help="каталог проекта для поиска манифеста")

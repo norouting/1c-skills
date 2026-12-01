@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -40,11 +41,21 @@ def load_saved_token() -> dict[str, Any] | None:
         return None
 
 
-def save_token(data: dict[str, Any]) -> None:
-    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+def save_secret_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    if hasattr(os, "chmod"):
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+
+
+def save_token(data: dict[str, Any]) -> None:
+    save_secret_json(TOKEN_FILE, data)
 
 
 def http_json(
@@ -84,12 +95,55 @@ def http_json(
 def require_token(base: str) -> str:
     env_tok = os.environ.get("ONE_YES_CLOUD_TOKEN", "").strip()
     if env_tok:
+        expected_url = os.environ.get("ONE_YES_CLOUD_TOKEN_URL", DEFAULT_CLOUD_URL).rstrip("/")
+        if base != expected_url:
+            print(
+                f"Отказ: ONE_YES_CLOUD_TOKEN привязан к {expected_url} и не отправляется на {base}. "
+                f"Укажите ONE_YES_CLOUD_TOKEN_URL={base} только после явного подтверждения адреса.",
+                file=sys.stderr,
+            )
+            sys.exit(2)
         return env_tok
     saved = load_saved_token()
     if saved and saved.get("token") and saved.get("cloud_url") == base:
         return str(saved["token"])
     print("Не авторизован в Облаке 1Yes. Выполните: cloud_client.py login", file=sys.stderr)
     sys.exit(2)
+
+
+def _graph_token_path(graph_id: str, explicit_out: str = "") -> Path:
+    if explicit_out:
+        return Path(explicit_out).expanduser().resolve()
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", graph_id).strip("._") or "graph"
+    return (TOKEN_FILE.parent / "graph-tokens" / f"{safe_id}.json").resolve()
+
+
+def _redact_graph_token_response(data: Any, token_path: Path) -> Any:
+    if not isinstance(data, dict):
+        return {"token_file": str(token_path)}
+    secret_keys = {"token", "access_token", "mcp_token", "secret"}
+    out = {k: v for k, v in data.items() if k not in secret_keys}
+    mcp_servers = out.get("mcpServers")
+    if isinstance(mcp_servers, dict):
+        cleaned_servers: dict[str, Any] = {}
+        for name, cfg in mcp_servers.items():
+            if isinstance(cfg, dict):
+                cfg_copy = dict(cfg)
+                headers = cfg_copy.get("headers")
+                if isinstance(headers, dict):
+                    cleaned_headers = {}
+                    for hk, hv in headers.items():
+                        if hk.lower() == "authorization" and isinstance(hv, str) and "${" not in hv:
+                            cleaned_headers[hk] = "Bearer ${ONE_YES_GRAPH_TOKEN}"
+                        else:
+                            cleaned_headers[hk] = hv
+                    cfg_copy["headers"] = cleaned_headers
+                cleaned_servers[name] = cfg_copy
+            else:
+                cleaned_servers[name] = cfg
+        out["mcpServers"] = cleaned_servers
+    out["token_file"] = str(token_path)
+    return out
 
 
 def main() -> None:
@@ -130,9 +184,10 @@ def main() -> None:
     gs.add_argument("id", help="job_id или repo_id")
     gr = gsub.add_parser("reindex", help="переиндексировать граф на новом коммите или повторить после сбоя")
     gr.add_argument("id", help="job_id или repo_id")
-    gt = gsub.add_parser("token", help="выпустить MCP-токен доступа к графу и вывести mcpServers JSON")
+    gt = gsub.add_parser("token", help="выпустить MCP-токен доступа к графу, сохранить в файл 0600 и вывести метаданные без секрета")
     gt.add_argument("id", help="job_id или repo_id")
     gt.add_argument("--label", default="1c-graph", help="метка токена")
+    gt.add_argument("--out", default="", help="файл для сохранения токена (права 0600; по умолчанию ~/.config/1yes/graph-tokens/<id>.json)")
     gd = gsub.add_parser("delete", help="удалить граф и его копию в облаке")
     gd.add_argument("id", help="job_id или repo_id")
 
@@ -282,8 +337,15 @@ def main() -> None:
                 body={"label": args.label},
                 token=tok,
             )
-            print(json.dumps(data, ensure_ascii=False, indent=2))
-            sys.exit(0 if 200 <= st < 300 else 1)
+            if 200 <= st < 300:
+                out_path = _graph_token_path(args.id, args.out)
+                stored = dict(data) if isinstance(data, dict) else {"token": data}
+                stored.setdefault("cloud_url", base)
+                save_secret_json(out_path, stored)
+                print(json.dumps(_redact_graph_token_response(data, out_path), ensure_ascii=False, indent=2))
+                sys.exit(0)
+            print(json.dumps(data, ensure_ascii=False, indent=2), file=sys.stderr)
+            sys.exit(1)
         if args.graph_cmd == "delete":
             st, _, data = http_json(f"{base}/cloud/v1/graphs/{args.id}", method="DELETE", token=tok)
             print(json.dumps(data, ensure_ascii=False, indent=2))

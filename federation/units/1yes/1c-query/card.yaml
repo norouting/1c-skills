@@ -16,6 +16,10 @@ license:
   change:
     date: "2029-11-27"
     license: "Apache-2.0"
+  components:
+    - name: "1yes-engine"
+      license: "BUSL-1.1"
+      note: "необязателен; https://github.com/norouting/1yes-engine"
 rights:
   takes:
     - "вопрос или задача по данным/отчёту"
@@ -23,10 +27,12 @@ rights:
   calls:
     - "удалённый HTTP MCP-исполнитель и шлюз к живой базе 1С, если их подключил пользователь"
   models: []
-  keeps: "текст запроса в рабочей папке или ответе. Подключённый исполнитель может кэшировать факты объекта."
+  keeps: "текст запроса в рабочей папке или ответе и реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый исполнитель может кэшировать факты объекта."
   requires:
     - "чтение каталога выгрузки"
     - "запуск python3"
+    - "запуск локального engine (local-mcp/local-cli, опционально)"
+    - "отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании remote-mcp/cloud-mcp)"
 classes:
   func:
     - "20810"

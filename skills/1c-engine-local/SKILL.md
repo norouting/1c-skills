@@ -1,6 +1,6 @@
 ---
 name: 1c-engine-local
-description: "Локальный исполнитель кода 1С (`engine` v0.4.1: macOS universal notarized, Linux, Windows) без запуска платформы и без базы. Устанавливает бинарник `engine` из релиза `norouting/1yes-engine` со сверкой SHA256 и запускает локальный MCP (`engine mcp --repo ...`) для фактов объекта, графа связей Flow (`flow_find`/`flow_object`/`flow_expand`), рендера форм, проверки ветки и прогона сценариев."
+description: "Локальный исполнитель кода 1С (`engine` v0.4.2: macOS universal notarized, Linux, Windows) без запуска платформы и без базы. Устанавливает бинарник `engine` из релиза `norouting/1yes-engine` со сверкой SHA256 и запускает локальный MCP (`engine mcp --repo ...`) для фактов объекта, графа связей Flow (`flow_find`/`flow_object`/`flow_expand`), рендера форм, проверки ветки и прогона сценариев."
 ---
 
 # Локальный исполнитель кода 1С (`engine`)

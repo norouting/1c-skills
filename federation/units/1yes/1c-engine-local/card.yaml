@@ -14,8 +14,12 @@ distribution:
 license:
   unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
   change:
-    date: "2029-11-30"
+    date: "2029-11-27"
     license: "Apache-2.0"
+  components:
+    - name: "1yes-engine"
+      license: "BUSL-1.1"
+      note: "обязателен; https://github.com/norouting/1yes-engine"
 rights:
   takes:
     - "локальный git-репозиторий конфигурации 1С"
@@ -28,6 +32,7 @@ rights:
   requires:
     - "Python 3"
     - "git для работы исполнителя с конфигурацией"
+    - "запуск скачанного бинарника engine"
 classes:
   func:
     - "20812"

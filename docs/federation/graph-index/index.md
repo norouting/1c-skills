@@ -18,7 +18,7 @@
 - **MCP графа (`tools.1yes.pro`):**
   - `https://tools.1yes.pro/federation/graph-index/mcp/templatize`
   - `https://tools.1yes.pro/federation/graph-index/mcp/entrypoints`
-- **HTTP (`https://tools.1yes.pro/federation/graph-index` — работает сейчас, также доступно на `cloud.dev.2yes.pro/cloud/v1/graphs`):**
+- **HTTP (`https://tools.1yes.pro/federation/graph-index` — работает сейчас, также доступно на `https://cloud.1yes.pro/cloud/v1/graphs`):**
   - `GET /oaf/v1/quote?unit=1yes/graph-index&op=start_graph_index&payer=human` — оценка стоимости индексации и хранения.
   - `POST /v1/index` (`201`) — запуск фоновой индексации (`title`, `git_url`, опционально `branch`, `git_username`, `git_token`).
   - `GET /v1` — список проиндексированных графов аккаунта.
@@ -47,6 +47,6 @@ python3 ~/.claude/skills/1c-config-chat/scripts/cloud_client.py graph delete <id
 
 ## Данные, хранение и поддержка
 - Модели: никаких (детерминированный структурный парсер конфигурации).
-- Обращения: `https://cloud.1yes.pro` / `https://cloud.dev.2yes.pro`, указанный git-репозиторий конфигурации.
+- Обращения: `https://cloud.1yes.pro`, указанный git-репозиторий конфигурации.
 - Хранит: структурный граф конфигурации в изолированной БД пользователя в Облаке 1Yes и журнал задач.
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`.

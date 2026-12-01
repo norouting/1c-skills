@@ -22,14 +22,14 @@
   - `POST https://tools.1yes.pro/federation/engine-executor/v1/object_facts`
   - `POST https://tools.1yes.pro/federation/engine-executor/v1/run_scenario`
   - `GET https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote?unit=1yes/engine-executor&op=run_scenario&payer=human`
-- **Кошелёк и вход:** `https://cloud.dev.2yes.pro/wallet` (новым пользователям при первом входе автоматически начисляется **50 ₽** стартового аванса).
+- **Кошелёк и вход:** `https://cloud.1yes.pro/wallet` (новым пользователям при первом входе автоматически начисляется **50 ₽** стартового аванса).
 - **Цена и учёт:** посекундная тарификация (шаг `1s`), ориентир **~0.30–0.50 ₽** за прогон; в каждом ответе возвращаются точная стоимость и остаток (`X-1Yes-Cost-Rub`, `X-1Yes-Balance-Rub` и строка итога в MCP-ответе). При остатке `<= 0` следующий вызов возвращает `HTTP 402` со ссылкой на пополнение.
 
 ### 2. Локальный запуск (без облака)
 - Нотаризованный `engine-macos` для Apple Silicon и Intel, бинарники `engine-linux` и `engine-windows.exe`, файл сверки `SHA256SUMS`: релиз `https://github.com/norouting/1yes-engine/releases/tag/v0.4.2` (автоустановка через навык `1yes/1c-engine-local`).
 
 ### 3. Прямой адрес Облака 1Yes и федеративный заказ (`OAF-Order`)
-- Прямой адрес Облака 1Yes: `https://cloud.dev.2yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id=<конфигурация>` и `POST /cloud/v1/run/1yes/engine-executor/{facts,scenario}`. Подписанные заказы федерации требуют подключения и проверки отдельного входа в облаке. Текущий шлюз принимает токен кошелька 1Yes.
+- Прямой адрес Облака 1Yes: `https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id=<конфигурация>` и `POST /cloud/v1/run/1yes/engine-executor/{facts,scenario}`. Подписанные заказы федерации требуют подключения и проверки отдельного входа в облаке. Текущий шлюз принимает токен кошелька 1Yes.
 
 ## Лицензия
 `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (правообладатель ООО «Старшип.про» / 1Yes).

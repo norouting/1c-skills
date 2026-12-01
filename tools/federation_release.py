@@ -21,6 +21,18 @@ RELEASE_URL = "https://github.com/norouting/1c-skills/releases/download"
 MANIFEST = "manifest.yaml"
 SIGNATURE = "manifest.sig"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+DEFAULT_CHANGES = "Подпись автора и формат пакета."
+UNIT_CHANGES = {
+    "1c-base-link": "Подпись автора; уточнены права (выборки живой базы в takes) и формулировка работы только на чтение.",
+    "1c-config-chat": "Подпись автора; защита .1c-project.json и привязка ONE_YES_CLOUD_TOKEN к URL; токен графа сохраняется в файл 0600 после подтверждения; обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
+    "1c-config-index": "Подпись автора и формат пакета.",
+    "1c-developer": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
+    "1c-engine-local": "Подпись автора; согласованы версия 0.4.2 в SKILL.md, дата перехода лицензии и Licensed Work в LICENSE; шире описаны права и указан компонент 1yes-engine.",
+    "1c-executor-setup": "Подпись автора; защита .1c-project.json, команда init для cloud-mcp в SKILL.md; уточнены адреса вызовов, шире описаны права и указан компонент 1yes-engine.",
+    "1c-query": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
+    "1c-tech-solution": "Подпись автора; единый executor.py с защитой .1c-project.json, обобщены примеры и убраны внутренние упоминания; шире описаны права (включая параллельных субагентов) и указан компонент 1yes-engine.",
+    "1c-vanessa-tests": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
+}
 
 
 def read_yaml(path):
@@ -167,7 +179,7 @@ def finalize(stage, out, participant, release_date):
             card["package"] = {"url": f"{RELEASE_URL}/v{version}/{archive_name}", "sha256": digest}
             card["versions"] = [{
                 "version": version, "date": release_date.isoformat(),
-                "changes": "Подпись автора и формат пакета по протоколу федерации.",
+                "changes": UNIT_CHANGES.get(name, DEFAULT_CHANGES),
                 "rights_wider": False,
             }]
             (cards / name).mkdir()

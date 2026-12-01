@@ -33,12 +33,12 @@ info:
 servers:
   - url: https://tools.1yes.pro/federation/engine-executor
     description: Основной шлюз 1yes/engine-executor (MCP, HTTP /v1/*, /oaf/v1/quote)
-  - url: https://cloud.dev.2yes.pro/cloud/v1/run/1yes/engine-executor
+  - url: https://cloud.1yes.pro/cloud/v1/run/1yes/engine-executor
     description: Прямой адрес Облака 1Yes (кошелёк с 50 ₽ аванса и посекундная тарификация)
 
 x-mcp:
   url: https://tools.1yes.pro/federation/engine-executor/mcp?repository_id={configuration}
-  cloud_url: https://cloud.dev.2yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id={configuration}
+  cloud_url: https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id={configuration}
   transport: Streamable HTTP без сессий – один запрос JSON-RPC в теле, один ответ JSON
   server: engine-executor
   tools:

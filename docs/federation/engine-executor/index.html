@@ -34,7 +34,7 @@
 
 <p><span class="mark">работает · v0.4.2</span> MCP и HTTP-шлюз <strong>уже работают прямо на <code>tools.1yes.pro</code></strong>
 (<code>https://tools.1yes.pro/federation/engine-executor/mcp</code>, <code>/v1/object_facts</code>, <code>/v1/run_scenario</code>, <code>/oaf/v1/quote</code>;
-авторизация через токен <a href="https://cloud.dev.2yes.pro/wallet">кошелька Облака 1Yes</a>, новым пользователям начисляется 50 ₽ стартового аванса, посекундная тарификация). Подписанные заказы федерации требуют подключения и проверки отдельного входа в облаке. Текущий шлюз принимает токен кошелька 1Yes.</p>
+авторизация через токен <a href="https://cloud.1yes.pro/wallet">кошелька Облака 1Yes</a>, новым пользователям начисляется 50 ₽ стартового аванса, посекундная тарификация). Подписанные заказы федерации требуют подключения и проверки отдельного входа в облаке. Текущий шлюз принимает токен кошелька 1Yes.</p>
 
 <h2>Что умеет</h2>
 <ul>
@@ -60,12 +60,12 @@
   <tr><th>Режим</th><th>Как</th></tr>
   <tr><td>MCP — <code>tools.1yes.pro</code> (основной, работает сейчас)</td><td>Streamable HTTP:
     <code>https://tools.1yes.pro/federation/engine-executor/mcp?repository_id=&lt;конфигурация&gt;</code>
-    (инструменты: <code>repo_info</code>, <code>wallet_status</code>, <code>object_facts</code>, <code>run_scenario</code>; авторизация Bearer-токеном 1Yes или <code>oafc_...</code> из <a href="https://cloud.dev.2yes.pro/wallet">кошелька</a>).</td></tr>
+    (инструменты: <code>repo_info</code>, <code>wallet_status</code>, <code>object_facts</code>, <code>run_scenario</code>; авторизация Bearer-токеном 1Yes или <code>oafc_...</code> из <a href="https://cloud.1yes.pro/wallet">кошелька</a>).</td></tr>
   <tr><td>HTTP и оценка цены — <code>tools.1yes.pro</code></td><td><code>POST https://tools.1yes.pro/federation/engine-executor/v1/object_facts</code> ·
     <code>POST https://tools.1yes.pro/federation/engine-executor/v1/run_scenario</code> ·
     <code>GET https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote?unit=1yes/engine-executor&amp;op=run_scenario&amp;payer=human</code>.
     В ответах на запуск возвращаются <code>X-1Yes-Cost-Rub</code> и <code>X-1Yes-Balance-Rub</code>.</td></tr>
-  <tr><td>Прямой адрес Облака 1Yes</td><td>MCP: <code>https://cloud.dev.2yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id=&lt;конфигурация&gt;</code> ·
+  <tr><td>Прямой адрес Облака 1Yes</td><td>MCP: <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id=&lt;конфигурация&gt;</code> ·
     HTTP: <code>POST /cloud/v1/run/1yes/engine-executor/{facts,scenario}</code>.</td></tr>
   <tr><td>Локально</td><td>Пакет <a href="../1c-engine-local/index.html"><code>1yes/1c-engine-local</code></a> (бинарники <code>engine-macos</code> notarized, <code>engine-linux</code>, <code>engine-windows.exe</code> + <code>SHA256SUMS</code>).</td></tr>
 </table>

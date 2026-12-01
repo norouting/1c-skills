@@ -56,7 +56,7 @@ python3 ~/.claude/skills/1yes-cloud-provider/scripts/cloud_client.py wallet</pre
 <h2>Данные, обращения, хранение (закон 3.6)</h2>
 <table>
   <tr><td>Берёт</td><td>запросы пользователя к облачным инструментам, адрес git-репозитория конфигурации для индексации графа</td></tr>
-  <tr><td>Обращается</td><td><code>https://tools.1yes.pro</code> (живые MCP/HTTP-шлюзы исполнителя и графа), <code>https://cloud.1yes.pro</code>, <code>https://cloud.dev.2yes.pro</code>, <code>https://app.1yes.pro</code> (вход в аккаунт 1Yes)</td></tr>
+  <tr><td>Обращается</td><td><code>https://tools.1yes.pro</code> (живые MCP/HTTP-шлюзы исполнителя и графа), <code>https://cloud.1yes.pro</code>, <code>https://app.1yes.pro</code> (вход в аккаунт 1Yes)</td></tr>
   <tr><td>Модели</td><td>никаких (выполняется в контексте агента пользователя без собственных LLM-вызовов)</td></tr>
   <tr><td>Хранит</td><td>токен доступа ~/.config/1yes/cloud-token.json (права 0600) на компьютере пользователя, до выхода или отзыва</td></tr>
   <tr><td>Требует</td><td>запуск python3; сетевой доступ к cloud.1yes.pro</td></tr>

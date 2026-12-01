@@ -16,6 +16,10 @@ license:
   change:
     date: "2029-11-27"
     license: "Apache-2.0"
+  components:
+    - name: "1yes-engine"
+      license: "BUSL-1.1"
+      note: "необязателен; https://github.com/norouting/1yes-engine"
 rights:
   takes:
     - "задача или техническое решение"
@@ -24,11 +28,13 @@ rights:
     - "удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или cloud-mcp в .1c-project.json)"
     - "подключённый git-сервер конфигурации (при отправке ветки с согласия пользователя)"
   models: []
-  keeps: "правку в ветке репозитория и файл итога. Подключённый исполнитель может кэшировать факты объекта."
+  keeps: "правку в ветке репозитория, файл итога и реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый исполнитель может кэшировать факты объекта."
   requires:
     - "чтение и запись в репо конфигурации"
     - "git: ветка и коммит"
     - "запуск python3"
+    - "запуск локального engine (local-mcp/local-cli, опционально)"
+    - "отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании remote-mcp/cloud-mcp)"
 classes:
   func:
     - "20812"
