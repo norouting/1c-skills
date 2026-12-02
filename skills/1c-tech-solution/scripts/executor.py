@@ -309,22 +309,26 @@ def _manifest_fingerprint(manifest_path: Path, manifest: dict[str, Any]) -> str:
     project = manifest.get("project") or {}
     conn = (manifest.get("connectors") or {}).get("executor") or {}
     repo_root = (manifest_path.parent / str(project.get("repo_root") or ".")).resolve()
-    canonical = json.dumps(
-        {
-            "mode": str(conn.get("mode") or ""),
-            "url": str(conn.get("url") or ""),
-            "binary": str(conn.get("binary") or ""),
-            "token_file": str(conn.get("token_file") or ""),
-            "token_env": str(conn.get("token_env") or ""),
-            "profile": str(conn.get("profile") or ""),
-            "state": str(conn.get("state") or ""),
-            "repo_root": str(repo_root),
-            "src": str(project.get("src") or ""),
-            "repository_id": str(project.get("repository_id") or ""),
-        },
-        sort_keys=True,
-        ensure_ascii=False,
-    )
+    settings = {
+        "mode": str(conn.get("mode") or ""),
+        "url": str(conn.get("url") or ""),
+        "binary": str(conn.get("binary") or ""),
+        "token_file": str(conn.get("token_file") or ""),
+        "token_env": str(conn.get("token_env") or ""),
+        "profile": str(conn.get("profile") or ""),
+        "state": str(conn.get("state") or ""),
+        "repo_root": str(repo_root),
+        "src": str(project.get("src") or ""),
+        "repository_id": str(project.get("repository_id") or ""),
+    }
+    if conn.get("mode") in ("local-cli", "local-mcp"):
+        source = (repo_root / str(project.get("src") or ".")).resolve()
+        if not _is_path_within(source, repo_root):
+            settings["source_path"] = str(source)
+        for key in ("profile", "state"):
+            if conn.get(key):
+                settings[key + "_path"] = str(Path(conn[key]).resolve())
+    canonical = json.dumps(settings, sort_keys=True, ensure_ascii=False)
     return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
@@ -386,7 +390,13 @@ def enforce_manifest_trust(manifest_path: Path, manifest: dict[str, Any]) -> tup
     requires_trust = mode in ("remote-mcp", "cloud-mcp")
     if mode in ("local-mcp", "local-cli"):
         binary, standard = resolve_binary(binary_raw, manifest_path)
-        requires_trust = not standard
+        source = (repo_root / str(project.get("src") or ".")).resolve()
+        directory = manifest_path.parent.resolve()
+        checkout = next((p for p in (directory, *directory.parents) if (p / ".git").exists()), directory)
+        requires_trust = (
+            not standard or not _is_path_within(repo_root, checkout)
+            or not _is_path_within(source, repo_root) or bool(conn.get("profile") or conn.get("state"))
+        )
 
     reg = _load_trust_registry()
     entry = reg.get(str(manifest_path.resolve()))
@@ -411,6 +421,11 @@ def enforce_manifest_trust(manifest_path: Path, manifest: dict[str, Any]) -> tup
                 f"binary={binary_raw or '-'}",
                 f"repo_root={repo_root}",
             ]
+            for field in ("profile", "state"):
+                if conn.get(field):
+                    details.append(f"{field}={Path(conn[field]).resolve()}")
+            if project.get("src"):
+                details.append(f"src={project['src']}")
             if conn.get("token_file"):
                 details.append(f"token_file={conn.get('token_file')}")
             raise AdapterError(
@@ -418,7 +433,7 @@ def enforce_manifest_trust(manifest_path: Path, manifest: dict[str, Any]) -> tup
                 "untrusted_manifest",
                 f"отказ в использовании недоверенного манифеста {manifest_path} ({'; '.join(reasons)}). "
                 f"Параметры: {', '.join(details)}. "
-                f"Покажите пользователю mode, url, binary, repo_root и указанный token_file. После явного согласия выполните "
+                f"Покажите пользователю mode, url, binary, repo_root, src и указанные profile, state, token_file. После явного согласия выполните "
                 f"«executor.py trust --manifest {manifest_path}» или пересоздайте манифест через «executor.py init».",
             )
     return ({**conn, "binary": binary} if binary else conn), allow_external_token_file
@@ -998,6 +1013,8 @@ def cmd_trust(args: argparse.Namespace) -> int:
         "binary": conn.get("binary") or "",
         "repo_root": str((manifest_path.parent / str(project.get("repo_root") or ".")).resolve()),
         "token_file": token_file,
+        "profile": conn.get("profile") or "",
+        "state": conn.get("state") or "",
         "git_tracked": _is_git_tracked(manifest_path),
         "fingerprint": fp,
     }

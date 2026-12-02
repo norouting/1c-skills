@@ -88,6 +88,25 @@ class ExecutorTrustTests(unittest.TestCase):
             executor.enforce_manifest_trust(self.manifest_path, manifest)
         self.assertEqual(failure.exception.kind, "untrusted_manifest")
 
+    def test_changing_local_data_paths_requires_new_consent(self):
+        self.manifest_path.touch()
+        binary = self.binary(self.base / "installed" / "bin")
+        with patch.object(executor, "_standard_bin_dirs", return_value=[binary.parent]):
+            for mode in ("local-cli", "local-mcp"):
+                for field in ("repo_root", "profile", "state"):
+                    with self.subTest(field=field, mode=mode):
+                        manifest = self.manifest(binary)
+                        conn = manifest["connectors"]["executor"]
+                        conn["mode"] = mode
+                        target = manifest["project"] if field == "repo_root" else conn
+                        target[field] = str(self.base / "selected-data")
+                        executor.record_manifest_trust(self.manifest_path, manifest)
+                        executor.enforce_manifest_trust(self.manifest_path, manifest)
+                        target[field] = str(self.base / "other-data")
+                        with self.assertRaises(executor.AdapterError) as failure:
+                            executor.enforce_manifest_trust(self.manifest_path, manifest)
+                        self.assertEqual(failure.exception.kind, "untrusted_manifest")
+
     def test_packaged_adapters_match(self):
         files = sorted(SKILLS.glob("*/scripts/executor.py"))
         self.assertEqual(len(files), 6)

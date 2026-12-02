@@ -21,13 +21,15 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_CLOUD_URL = os.environ.get("ONE_YES_CLOUD_URL", "https://cloud.1yes.pro").rstrip("/")
+PRODUCTION_CLOUD_URL = "https://cloud.1yes.pro"
+DEFAULT_CLOUD_URL = os.environ.get("ONE_YES_CLOUD_URL", PRODUCTION_CLOUD_URL).rstrip("/")
 DEFAULT_TOOLS_URL = os.environ.get("ONE_YES_TOOLS_URL", "https://tools.1yes.pro").rstrip("/")
 TOKEN_FILE = Path(os.environ.get("ONE_YES_CLOUD_TOKEN_FILE", str(Path.home() / ".config/1yes/cloud-token.json")))
 
@@ -43,19 +45,24 @@ def load_saved_token() -> dict[str, Any] | None:
 
 def save_secret_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    if hasattr(os, "chmod"):
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
+    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=".1yes-token-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+            file.write("\n")
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def save_token(data: dict[str, Any]) -> None:
     save_secret_json(TOKEN_FILE, data)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
 
 
 def http_json(
@@ -75,7 +82,7 @@ def http_json(
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=timeout) as resp:
             raw = resp.read()
             hdrs = {k.lower(): v for k, v in resp.headers.items()}
             try:
@@ -95,7 +102,7 @@ def http_json(
 def require_token(base: str) -> str:
     env_tok = os.environ.get("ONE_YES_CLOUD_TOKEN", "").strip()
     if env_tok:
-        expected_url = os.environ.get("ONE_YES_CLOUD_TOKEN_URL", DEFAULT_CLOUD_URL).rstrip("/")
+        expected_url = os.environ.get("ONE_YES_CLOUD_TOKEN_URL", PRODUCTION_CLOUD_URL).rstrip("/")
         if base != expected_url:
             print(
                 f"Отказ: ONE_YES_CLOUD_TOKEN привязан к {expected_url} и не отправляется на {base}. "
@@ -113,9 +120,9 @@ def require_token(base: str) -> str:
 
 def _graph_token_path(graph_id: str, explicit_out: str = "") -> Path:
     if explicit_out:
-        return Path(explicit_out).expanduser().resolve()
+        return Path(explicit_out).expanduser().absolute()
     safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", graph_id).strip("._") or "graph"
-    return (TOKEN_FILE.parent / "graph-tokens" / f"{safe_id}.json").resolve()
+    return (TOKEN_FILE.parent / "graph-tokens" / f"{safe_id}.json").absolute()
 
 
 def _redact_graph_token_response(data: Any, token_path: Path) -> Any:
@@ -161,7 +168,7 @@ def main() -> None:
     sub.add_parser("wallet", help="доступная для запусков сумма и последние списания")
 
     tp = sub.add_parser("topup", help="создать ссылку для внесения аванса")
-    tp.add_argument("amount", type=int, help="сумма в рублях (10..50000)")
+    tp.add_argument("amount", type=int, help="сумма аванса в рублях (100..50000 в облаке 1Yes)")
 
     rp = sub.add_parser("run", help="запустить облачное приложение")
     rp.add_argument("app", help="приложение в формате vendor/name (например 1yes/engine-executor)")
@@ -278,7 +285,7 @@ def main() -> None:
         app_slug = args.app.strip("/")
         mcp_url = (
             f"{DEFAULT_TOOLS_URL}/federation/engine-executor/mcp"
-            if app_slug == "1yes/engine-executor"
+            if app_slug == "1yes/engine-executor" and (base == PRODUCTION_CLOUD_URL or os.environ.get("ONE_YES_TOOLS_URL"))
             else f"{base}/cloud/v1/mcp/{app_slug}"
         )
         cfg = {

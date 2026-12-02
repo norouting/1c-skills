@@ -179,8 +179,9 @@ def finalize(stage, out, participant, release_date):
             card["package"] = {"url": f"{RELEASE_URL}/v{version}/{archive_name}", "sha256": digest}
             reviewed = card.get("versions", [])
             if reviewed and reviewed[0]["version"] == version:
-                if str(reviewed[0]["date"]) != day:
-                    raise ValueError(f"{name}: release date differs from the reviewed card")
+                if str(reviewed[0]["date"]) > day:
+                    raise ValueError(f"{name}: release predates the reviewed card")
+                reviewed[0]["date"] = day
             else:
                 card["versions"] = [{
                     "version": version, "date": release_date.isoformat(),
