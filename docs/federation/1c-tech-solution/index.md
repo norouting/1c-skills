@@ -1,11 +1,11 @@
-# Техническое решение 1С — `1yes/1c-tech-solution` (`v0.4.2`)
+# Техническое решение 1С — `1yes/1c-tech-solution` (`v0.4.3`)
 
 Уточняющие вопросы, техническое решение в вариантах с основаниями из метаданных и кода, самопроверка по коду, подсказки, обходной путь и настройка без доработки – по выгрузке конфигурации человека.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-tech-solution/index.md`
-- Архив (`v0.4.2`, 2026-11-30): `https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-tech-solution-0.4.2.tar.gz`
-- SHA-256: `f49b75e1db6c9d53611042740d092a396ec1aa28abd693e0c72d013748d00372`
-- Карточка навыка: `https://github.com/norouting/1c-skills/blob/main/federation/units/1yes/1c-tech-solution/card.yaml`
+- Архив (`v0.4.3`, 2026-12-01): `https://github.com/norouting/1c-skills/releases/download/v0.4.3/1c-tech-solution-0.4.3.tar.gz`
+- SHA-256: `e3aae9c9d355957cb116f0a43877655ac4fc687b0952123b66eb508ad782d62e`
+- Карточка навыка: `https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/1c-tech-solution/card.yaml`
 
 ## Что умеет
 - Разбирает бизнес-требование, задаёт только существенные уточняющие вопросы и формирует техническое решение в вариантах.
@@ -14,8 +14,8 @@
 
 ## Установка и проверка
 ```bash
-echo "f49b75e1db6c9d53611042740d092a396ec1aa28abd693e0c72d013748d00372  1c-tech-solution-0.4.2.tar.gz" | shasum -a 256 -c -
-tar -xzf 1c-tech-solution-0.4.2.tar.gz -C ~/.claude/skills/
+echo "e3aae9c9d355957cb116f0a43877655ac4fc687b0952123b66eb508ad782d62e  1c-tech-solution-0.4.3.tar.gz" | shasum -a 256 -c -
+tar -xzf 1c-tech-solution-0.4.3.tar.gz -C ~/.claude/skills/
 ```
 
 ## Права (закон 3.6)
@@ -26,6 +26,6 @@ tar -xzf 1c-tech-solution-0.4.2.tar.gz -C ~/.claude/skills/
 - **Требует:** чтение каталога выгрузки; запись в рабочую папку; запуск python3
 
 ## Лицензия и поддержка
-- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-30)
+- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-27)
 - Правообладатель: ООО «Старшип.про» (1Yes)
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`

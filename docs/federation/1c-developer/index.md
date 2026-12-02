@@ -1,11 +1,11 @@
-# Разработчик 1С — `1yes/1c-developer` (`v0.4.2`)
+# Разработчик 1С — `1yes/1c-developer` (`v0.4.3`)
 
 Доработка конфигурации 1С или расширения в её git-репо со статической проверкой правки: что 1С не загрузит, не скомпилирует или на чём упадёт; итог – что сделано, что ещё меняется, что проверить в базе.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-developer/index.md`
-- Архив (`v0.4.2`, 2026-11-30): `https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-developer-0.4.2.tar.gz`
-- SHA-256: `7806b0cafebde99e6d7d772f5ecce9d51636af7954871391520c2aa0cf02e28c`
-- Карточка навыка: `https://github.com/norouting/1c-skills/blob/main/federation/units/1yes/1c-developer/card.yaml`
+- Архив (`v0.4.3`, 2026-12-01): `https://github.com/norouting/1c-skills/releases/download/v0.4.3/1c-developer-0.4.3.tar.gz`
+- SHA-256: `493414f8dca69750984192859be65c99fbfdcbfe5b8c969e9a835d36b851a58c`
+- Карточка навыка: `https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/1c-developer/card.yaml`
 
 ## Что умеет
 - Ведёт доработку конфигурации 1С или расширения в её git-репозитории с опорой на трёхуровневую карту метаданных и боевые правила 1С.
@@ -14,8 +14,8 @@
 
 ## Установка и проверка
 ```bash
-echo "7806b0cafebde99e6d7d772f5ecce9d51636af7954871391520c2aa0cf02e28c  1c-developer-0.4.2.tar.gz" | shasum -a 256 -c -
-tar -xzf 1c-developer-0.4.2.tar.gz -C ~/.claude/skills/
+echo "493414f8dca69750984192859be65c99fbfdcbfe5b8c969e9a835d36b851a58c  1c-developer-0.4.3.tar.gz" | shasum -a 256 -c -
+tar -xzf 1c-developer-0.4.3.tar.gz -C ~/.claude/skills/
 ```
 
 ## Права (закон 3.6)
@@ -26,6 +26,6 @@ tar -xzf 1c-developer-0.4.2.tar.gz -C ~/.claude/skills/
 - **Требует:** чтение и запись в репо конфигурации; git: ветка и коммит; запуск python3
 
 ## Лицензия и поддержка
-- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-30)
+- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-27)
 - Правообладатель: ООО «Старшип.про» (1Yes)
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`

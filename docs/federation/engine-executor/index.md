@@ -1,5 +1,7 @@
 # Исполнитель 1С — `1yes/engine-executor` (`1yes-engine v0.4.2`)
 
+Облачный исполнитель и управление графом доступны участникам пилота на cloud.1yes.pro. Проверьте режим доступа в [информации облака](https://cloud.1yes.pro/cloud/v1/info).
+
 Коннектор и исполнитель кода 1С от 1Yes. Исполняет код конфигурации 1С без запуска платформы и без базы данных, отвечая фактами кода и реальным ходом исполнения.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/engine-executor/index.md`
@@ -14,22 +16,29 @@
 
 Систему пользователя не меняет: базы нет, исполнение в памяти, внешних вызовов из кода 1С не делает.
 
-## Как подключиться
+## Подключение из ББ
 
-### 1. Основной шлюз на `tools.1yes.pro` (работает сейчас)
-- **MCP (Streamable HTTP):** `https://tools.1yes.pro/federation/engine-executor/mcp?repository_id=<конфигурация>`
-- **HTTP:**
-  - `POST https://tools.1yes.pro/federation/engine-executor/v1/object_facts`
-  - `POST https://tools.1yes.pro/federation/engine-executor/v1/run_scenario`
-  - `GET https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote?unit=1yes/engine-executor&op=run_scenario&payer=human`
-- **Кошелёк и вход:** `https://cloud.1yes.pro/wallet` (новым пользователям при первом входе автоматически начисляется **50 ₽** стартового аванса).
-- **Цена и учёт:** посекундная тарификация (шаг `1s`), ориентир **~0.30–0.50 ₽** за прогон; в каждом ответе возвращаются точная стоимость и остаток (`X-1Yes-Cost-Rub`, `X-1Yes-Balance-Rub` и строка итога в MCP-ответе). При остатке `<= 0` следующий вызов возвращает `HTTP 402` со ссылкой на пополнение.
+Войдите в [кошелёк 1Yes](https://cloud.1yes.pro/wallet) через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес `https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor` и передавайте токен кошелька на этот адрес. Бесплатные инструменты `wallet_status` и `repo_info` показывают баланс и конфигурации, доступные вашему аккаунту.
 
-### 2. Локальный запуск (без облака)
-- Нотаризованный `engine-macos` для Apple Silicon и Intel, бинарники `engine-linux` и `engine-windows.exe`, файл сверки `SHA256SUMS`: релиз `https://github.com/norouting/1yes-engine/releases/tag/v0.4.2` (автоустановка через навык `1yes/1c-engine-local`).
+Перед платным запуском получите [текущую цену Engine](https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote) и согласуйте её с пользователем. На момент публикации тариф составляет 0,89 ₽/мин с посекундным учётом, потолок одного вызова — 4,43 ₽.
 
-### 3. Прямой адрес Облака 1Yes и федеративный заказ (`OAF-Order`)
-- Прямой адрес Облака 1Yes: `https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor?repository_id=<конфигурация>` и `POST /cloud/v1/run/1yes/engine-executor/{facts,scenario}`. Подписанные заказы федерации требуют подключения и проверки отдельного входа в облаке. Текущий шлюз принимает токен кошелька 1Yes.
+Для прямого HTTP-вызова отправьте JSON с заголовками `Authorization: Bearer <токен кошелька>`, `Content-Type: application/json` и уникальным `Idempotency-Key`. Пример запроса фактов к учебной конфигурации:
+
+```http
+POST https://cloud.1yes.pro/cloud/v1/run/1yes/engine-executor/facts
+
+{"repository_id":"demo-1c","object":"Документ.ЗаказКлиента"}
+```
+
+По тому же адресу с окончанием `/scenario` можно запустить сценарий, например с полем `"write": true`. Для своей конфигурации возьмите `repository_id` из `repo_info`. В HTTP передавайте его в теле JSON. В MCP его можно указать в аргументах инструмента или параметре адреса.
+
+Ответ содержит результат и запись `_billing` со стоимостью и остатком. Сохраните результат первого вызова. Если связь оборвалась, повторите тот же запрос с прежним ключом. Для завершённой операции получите квитанцию первого списания.
+
+### Локальный запуск
+
+Бинарники для macOS, Linux и Windows и файл проверки SHA256SUMS доступны в [релизе 1Yes Engine v0.4.2](https://github.com/norouting/1yes-engine/releases/tag/v0.4.2). Установка через ББ — навык `1yes/1c-engine-local`.
+
+В пилоте оплата проходит через кошелёк 1Yes. Подписанные заказы федерации пока недоступны.
 
 ## Лицензия
 `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (правообладатель ООО «Старшип.про» / 1Yes).

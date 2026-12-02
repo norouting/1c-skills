@@ -1,13 +1,13 @@
-# Локальный исполнитель кода 1С (engine v0.4.2) — `1yes/1c-engine-local` (`v0.4.2`)
+# Локальный исполнитель кода 1С (engine v0.4.2) — `1yes/1c-engine-local` (`v0.4.3`)
 
 Установщик подписанного локального бинарника исполнителя 1С (`engine-macos` universal notarized, `engine-linux`, `engine-windows.exe`) со сверкой `SHA256SUMS` из релиза `norouting/1yes-engine`: компиляция и проверка BSL без Конфигуратора, карточка фактов объекта, прогон сценариев, отчёты «до / после» (включая записи вне формы), рендер форм в PNG с подсветкой правок, происхождение значений полей и граф связей Flow.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-engine-local/index.md`
 - Репозиторий и бинарники: `https://github.com/norouting/1yes-engine`
 - **Навык для AI-агента (`SKILL.md`):** `https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md` (raw: `https://raw.githubusercontent.com/norouting/1yes-engine/main/skills/1yes-engine/SKILL.md`)
-- Архив (`v0.4.2`, 2026-11-30): `https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-engine-local-0.4.2.tar.gz`
-- SHA-256: `a1de07345de1a07bf09ebc0be10b42a55d37cb004afbadedee4917a05453d671`
-- Карточка навыка: `https://github.com/norouting/1c-skills/blob/main/federation/units/1yes/1c-engine-local/card.yaml`
+- Архив (`v0.4.3`, 2026-12-01): `https://github.com/norouting/1c-skills/releases/download/v0.4.3/1c-engine-local-0.4.3.tar.gz`
+- SHA-256: `96e4e5a8795668ac1a214fbd0593b7ad84884f1822dec6ad81e3fe2aa496af33`
+- Карточка навыка: `https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/1c-engine-local/card.yaml`
 
 ## Что умеет (`engine local` и локальный MCP `engine mcp`)
 
@@ -46,8 +46,8 @@ engine mcp --repo myerp=~/erp
 
 ## Установка и проверка
 ```bash
-echo "a1de07345de1a07bf09ebc0be10b42a55d37cb004afbadedee4917a05453d671  1c-engine-local-0.4.2.tar.gz" | shasum -a 256 -c -
-tar -xzf 1c-engine-local-0.4.2.tar.gz -C ~/.claude/skills/
+echo "96e4e5a8795668ac1a214fbd0593b7ad84884f1822dec6ad81e3fe2aa496af33  1c-engine-local-0.4.3.tar.gz" | shasum -a 256 -c -
+tar -xzf 1c-engine-local-0.4.3.tar.gz -C ~/.claude/skills/
 python3 ~/.claude/skills/1c-engine-local/scripts/install_engine.py
 ```
 
@@ -59,6 +59,6 @@ python3 ~/.claude/skills/1c-engine-local/scripts/install_engine.py
 - **Требует:** запуск python3; скачивание бинарника engine под текущую ОС
 
 ## Лицензия и поддержка
-- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-30)
+- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-27)
 - Правообладатель: ООО «Старшип.про» (1Yes)
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`

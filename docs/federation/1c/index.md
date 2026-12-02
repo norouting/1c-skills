@@ -1,6 +1,6 @@
 # Мастер подключения инструментов 1С (1Yes)
 
-> Облачная индексация доступна в тестовом контуре. Перед запуском проверьте доступность и тариф выбранного облака через GET /cloud/v1/info.
+> Облачный исполнитель и индексация графа доступны участникам пилота. Проверьте доступ и тариф на https://cloud.1yes.pro/cloud/v1/info перед запуском.
 
 > Это лёгкая мастер-инструкция для человека и AI-агента — **не отдельный навык**: устанавливать её не нужно, агент читает эту страницу по ссылке и подключает только те навыки и инструменты, которые реально нужны пользователю (при желании инструкцию можно сохранить себе локально).
 >
@@ -29,7 +29,7 @@
 Исполняет код 1С **без запуска платформы 1С и без базы**: снимает карточку фактов объекта (`object_facts`), прогоняет сценарии форм и проведения (`run_scenario`), проверяет правки ветки (`check_branch`) и строит отчёт «до / после».
 
 Варианты для пользователя:
-1. **В облаке 1Yes (рекомендуем)** — без установки и нагрузки на компьютер; новым пользователям при входе начисляется **50 ₽** стартового аванса, тарификация посекундная (ориентир **~0.30–0.50 ₽** за прогон). После каждого запуска сообщай пользователю точную стоимость и остаток на счёте. Живой MCP: `https://tools.1yes.pro/federation/engine-executor/mcp`, описание и контракт: `https://github.com/norouting/1c-skills/blob/main/docs/federation/engine-executor/index.md`.
+1. **В облаке 1Yes (рекомендуем)** — без установки и нагрузки на компьютер; новым пользователям при входе начисляется **50 ₽** стартового аванса, тарификация посекундная (ориентир **~0.30–0.50 ₽** за прогон). После каждого запуска сообщай пользователю точную стоимость и остаток на счёте. Живой MCP: `https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor`, описание и контракт: `https://github.com/norouting/1c-skills/blob/main/docs/federation/engine-executor/index.md`.
 2. **Локально на компьютере** — установка подписанного бинарника `engine` (macOS universal notarized, Linux, Windows) через пакет `1yes/1c-engine-local` + настройка `.1c-project.json` через `1yes/1c-executor-setup`.
 3. **Пока без исполнителя** — работа только по исходникам.
 
@@ -38,31 +38,34 @@
 
 ---
 
-## Каталог навыков и инструментов 1С (`v0.4.2`)
+## Каталог навыков и инструментов 1С (`v0.4.3`)
 
 - Реестр карточек и лицензий: `https://github.com/1yes-pro/federation`
-- Релиз архивов навыков: `https://github.com/norouting/1c-skills/releases/tag/v0.4.2`
+- Релиз архивов навыков: `https://github.com/norouting/1c-skills/releases/tag/v0.4.3`
 - Релиз бинарников `engine`: `https://github.com/norouting/1yes-engine/releases/tag/v0.4.2`
 
-| Единица | Назначение | Страница / архив (`v0.4.2`) |
+| Единица | Назначение | Страница / архив (`v0.4.3`) |
 | --- | --- | --- |
 | `1yes/engine-executor` | Облачный исполнитель кода 1С (`object_facts`, `run_scenario`) | `https://github.com/norouting/1c-skills/blob/main/docs/federation/engine-executor/index.md` |
 | `1yes/graph-index` | Граф конфигурации 1С: фоновая облачная индексация + MCP графа | `https://github.com/norouting/1c-skills/blob/main/docs/federation/graph-index/index.md` |
-| `1yes/1c-config-chat` | Чат с конфигурацией 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-config-chat/index.md` (`1c-config-chat-0.4.2.tar.gz`) |
-| `1yes/1c-developer` | Разработчик 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-developer/index.md` (`1c-developer-0.4.2.tar.gz`) |
-| `1yes/1c-tech-solution` | Техническое решение 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-tech-solution/index.md` (`1c-tech-solution-0.4.2.tar.gz`) |
-| `1yes/1c-executor-setup` | Подключение исполнителя кода 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-executor-setup/index.md` (`1c-executor-setup-0.4.2.tar.gz`) |
-| `1yes/1c-engine-local` | Локальный исполнитель кода 1С (engine v0.4.2) | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-engine-local/index.md` (`1c-engine-local-0.4.2.tar.gz`) |
-| `1yes/1c-query` | Запросы 1С и отчёты СКД | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-query/index.md` (`1c-query-0.4.2.tar.gz`) |
-| `1yes/1c-vanessa-tests` | Тесты Vanessa Automation для 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-vanessa-tests/index.md` (`1c-vanessa-tests-0.4.2.tar.gz`) |
-| `1yes/1c-config-index` | Исходники и индекс конфигурации 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-config-index/index.md` (`1c-config-index-0.4.2.tar.gz`) |
-| `1yes/1c-base-link` | Подключение к живой базе 1С (только чтение) | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-base-link/index.md` (`1c-base-link-0.4.2.tar.gz`) |
+| `1yes/1c-config-chat` | Чат с конфигурацией 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-config-chat/index.md` (`1c-config-chat-0.4.3.tar.gz`) |
+| `1yes/1c-developer` | Разработчик 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-developer/index.md` (`1c-developer-0.4.3.tar.gz`) |
+| `1yes/1c-tech-solution` | Техническое решение 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-tech-solution/index.md` (`1c-tech-solution-0.4.3.tar.gz`) |
+| `1yes/1c-executor-setup` | Подключение исполнителя кода 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-executor-setup/index.md` (`1c-executor-setup-0.4.3.tar.gz`) |
+| `1yes/1c-engine-local` | Локальный исполнитель кода 1С (engine v0.4.2) | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-engine-local/index.md` (`1c-engine-local-0.4.3.tar.gz`) |
+| `1yes/1c-query` | Запросы 1С и отчёты СКД | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-query/index.md` (`1c-query-0.4.3.tar.gz`) |
+| `1yes/1c-vanessa-tests` | Тесты Vanessa Automation для 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-vanessa-tests/index.md` (`1c-vanessa-tests-0.4.3.tar.gz`) |
+| `1yes/1c-config-index` | Исходники и индекс конфигурации 1С | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-config-index/index.md` (`1c-config-index-0.4.3.tar.gz`) |
+| `1yes/1c-base-link` | Подключение к живой базе 1С (только чтение) | `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-base-link/index.md` (`1c-base-link-0.4.3.tar.gz`) |
 
 ### Как поставить нужный навык (с проверкой SHA-256)
+
+В ББ попросите агента установить `1yes/1c-config-chat` из реестра федерации. ББ проверяет SHA-256 архива и устанавливает навык в `~/.1yes-bb/skills/`. Для ручной установки в другом агенте выполните следующие шаги.
+
 1. Открой страницу нужной единицы из таблицы (`https://tools.1yes.pro/federation/<unit>/` с `Accept: text/markdown`) — на ней сразу указаны URL архива, точный `SHA-256` и права (те же значения лежат в `registry/units/1yes/<unit>/card.yaml` реестра `1yes-pro/federation`).
-2. Скачай архив `<unit>-0.4.2.tar.gz`, сверь `shasum -a 256` и распакуй в папку навыков агента (`~/.claude/skills/` или `~/.codex/skills/`):
+2. Скачай архив `<unit>-0.4.3.tar.gz`, сверь `shasum -a 256` и распакуй в папку навыков агента (`~/.claude/skills/` или `~/.codex/skills/`):
    ```bash
-   tar -xzf <unit>-0.4.2.tar.gz -C ~/.claude/skills/
+   tar -xzf <unit>-0.4.3.tar.gz -C ~/.claude/skills/
    ```
 3. Для облачных запусков и индексации графа используй `1yes/1c-config-chat`:
    ```bash

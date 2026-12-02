@@ -1,11 +1,11 @@
-# Подключение исполнителя кода 1С — `1yes/1c-executor-setup` (`v0.4.2`)
+# Подключение исполнителя кода 1С — `1yes/1c-executor-setup` (`v0.4.3`)
 
 Настраивает универсальный коннектор исполнителя кода 1С (локальный stdio MCP, удалённый HTTP MCP или CLI), проверяет версию, возможности и Git SHA и сохраняет манифест .1c-project.json для рабочих навыков.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-executor-setup/index.md`
-- Архив (`v0.4.2`, 2026-11-30): `https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-executor-setup-0.4.2.tar.gz`
-- SHA-256: `f18cc2cccc5b08f8ab3eaa47ab9281c9a6db0a8c2d19a87e6a9f325805f2d410`
-- Карточка навыка: `https://github.com/norouting/1c-skills/blob/main/federation/units/1yes/1c-executor-setup/card.yaml`
+- Архив (`v0.4.3`, 2026-12-01): `https://github.com/norouting/1c-skills/releases/download/v0.4.3/1c-executor-setup-0.4.3.tar.gz`
+- SHA-256: `9f714f9a7e1976960cdb568e3a4df714016d9ca9d1b7026bf54cf62c4aa54eaa`
+- Карточка навыка: `https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/1c-executor-setup/card.yaml`
 
 ## Что умеет
 - Подключает исполнитель кода 1С к git-репозиторию конфигурации в нужном режиме: облачный (`cloud-mcp`, рекомендуем), локальный (`local-mcp` через `1yes/1c-engine-local`), удалённый HTTP MCP или CLI.
@@ -14,8 +14,8 @@
 
 ## Установка и проверка
 ```bash
-echo "f18cc2cccc5b08f8ab3eaa47ab9281c9a6db0a8c2d19a87e6a9f325805f2d410  1c-executor-setup-0.4.2.tar.gz" | shasum -a 256 -c -
-tar -xzf 1c-executor-setup-0.4.2.tar.gz -C ~/.claude/skills/
+echo "9f714f9a7e1976960cdb568e3a4df714016d9ca9d1b7026bf54cf62c4aa54eaa  1c-executor-setup-0.4.3.tar.gz" | shasum -a 256 -c -
+tar -xzf 1c-executor-setup-0.4.3.tar.gz -C ~/.claude/skills/
 python3 ~/.claude/skills/1c-executor-setup/scripts/executor.py status --repo /path/to/1c-repo
 ```
 
@@ -27,6 +27,6 @@ python3 ~/.claude/skills/1c-executor-setup/scripts/executor.py status --repo /pa
 - **Требует:** чтение git-репо конфигурации; запись .1c-project.json; запуск python3
 
 ## Лицензия и поддержка
-- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-30)
+- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-27)
 - Правообладатель: ООО «Старшип.про» (1Yes)
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`

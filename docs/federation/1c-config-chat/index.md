@@ -1,13 +1,13 @@
-# Чат с конфигурацией 1С — `1yes/1c-config-chat` (`v0.4.2`)
+# Чат с конфигурацией 1С — `1yes/1c-config-chat` (`v0.4.3`)
 
-> Облачная индексация доступна в тестовом контуре. Перед запуском проверьте доступность и тариф выбранного облака через GET /cloud/v1/info.
+> Облачная индексация доступна участникам пилота. Проверьте режим доступа и тариф на https://cloud.1yes.pro/cloud/v1/info.
 
 Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или git-репо, опциональная индексация графа конфигурации, опциональный облачный или локальный исполнитель и опциональный шлюз к живой базе 1С.
 
 - Веб-страница: `https://github.com/norouting/1c-skills/blob/main/docs/federation/1c-config-chat/index.md`
-- Архив (`v0.4.2`, 2026-11-30): `https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-config-chat-0.4.2.tar.gz`
-- SHA-256: `a50d767e3cf632a95f6faaafb2656f1b3637c3834086d9346fa5bd4a65fcf4d4`
-- Карточка навыка: `https://github.com/norouting/1c-skills/blob/main/federation/units/1yes/1c-config-chat/card.yaml`
+- Архив (`v0.4.3`, 2026-12-01): `https://github.com/norouting/1c-skills/releases/download/v0.4.3/1c-config-chat-0.4.3.tar.gz`
+- SHA-256: `a6f9f2c637246a6516d4db67f64262bd5c911c91fd78c091c0e64c791cd4a82c`
+- Карточка навыка: `https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/1c-config-chat/card.yaml`
 
 ## Что умеет
 - Проводит пользователя по 4 шагам настройки: исходники конфигурации → индексация графа (через 1Yes рекомендуем / без графа / физлицо и организация — скоро) → исполнитель кода 1С (в облаке рекомендуем / локально / без) → живая база 1С (read-only).
@@ -16,9 +16,9 @@
 
 ## Установка и проверка
 ```bash
-echo "a50d767e3cf632a95f6faaafb2656f1b3637c3834086d9346fa5bd4a65fcf4d4  1c-config-chat-0.4.2.tar.gz" | shasum -a 256 -c -
+echo "a6f9f2c637246a6516d4db67f64262bd5c911c91fd78c091c0e64c791cd4a82c  1c-config-chat-0.4.3.tar.gz" | shasum -a 256 -c -
 # Установка навыка и запуск мастера в чате агента
-tar -xzf 1c-config-chat-0.4.2.tar.gz -C ~/.claude/skills/
+tar -xzf 1c-config-chat-0.4.3.tar.gz -C ~/.claude/skills/
 ```
 
 ## Права (закон 3.6)
@@ -29,6 +29,6 @@ tar -xzf 1c-config-chat-0.4.2.tar.gz -C ~/.claude/skills/
 - **Требует:** чтение каталога выгрузки; запуск python3
 
 ## Лицензия и поддержка
-- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-30)
+- Лицензия: `BUSL-1.1 AND LicenseRef-OAF-AC-1.0` (переход в `Apache-2.0` с 2029-11-27)
 - Правообладатель: ООО «Старшип.про» (1Yes)
 - Поддержка: `support@1yes.pro` / `crew@1yes.pro`
