@@ -306,6 +306,24 @@ paths:
             application/json:
               schema:
                 type: object
+                properties:
+                  build_ceiling_rub:
+                    type: [string, 'null']
+                    description: Максимальное списание в рублях за одну сборку или переиндексацию. Хранение оплачивается отдельно.
+                    examples: ['54.00']
+                  step:
+                    type: string
+                    description: Шаг округления времени построения графа вверх.
+                    examples: ['1s']
+                  rate_per_minute_rub:
+                    type: string
+                    examples: ['0.45']
+                  storage_price_per_gb_month_rub:
+                    type: string
+                    examples: ['5.00']
+                  query_price_rub:
+                    type: string
+                    examples: ['0.00']
 components:
   securitySchemes:
     walletBearer:
