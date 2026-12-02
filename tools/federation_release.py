@@ -177,11 +177,16 @@ def finalize(stage, out, participant, release_date):
             digest = sha256(archive.read_bytes())
             sums.append(f'{digest.removeprefix("sha256:")}  {archive_name}\n')
             card["package"] = {"url": f"{RELEASE_URL}/v{version}/{archive_name}", "sha256": digest}
-            card["versions"] = [{
-                "version": version, "date": release_date.isoformat(),
-                "changes": release_changes(name, version),
-                "rights_wider": False,
-            }]
+            reviewed = card.get("versions", [])
+            if reviewed and reviewed[0]["version"] == version:
+                if str(reviewed[0]["date"]) != day:
+                    raise ValueError(f"{name}: release date differs from the reviewed card")
+            else:
+                card["versions"] = [{
+                    "version": version, "date": release_date.isoformat(),
+                    "changes": release_changes(name, version),
+                    "rights_wider": False,
+                }]
             (cards / name).mkdir()
             write_yaml(cards / name / "card.yaml", card)
         if len(versions) != 1:
