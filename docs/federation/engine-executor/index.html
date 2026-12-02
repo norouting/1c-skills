@@ -43,6 +43,18 @@
 <p>Систему пользователя не меняет: базы нет, исполнение в памяти, внешних вызовов из кода 1С не делает.</p>
 <h2>Подключение из ББ</h2>
 <p>Войдите в <a href="https://cloud.1yes.pro/wallet">кошелёк 1Yes</a> через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code> и передавайте токен кошелька на этот адрес. Бесплатные инструменты <code>wallet_status</code> и <code>repo_info</code> показывают баланс и конфигурации, доступные вашему аккаунту.</p>
+<p>Для версии навыка 0.4.3 в пилоте используйте следующий блок MCP. Команда mcp-config этой версии выдаёт адрес совместимости. Переменную ONE_YES_CLOUD_TOKEN задайте в окружении ББ.</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;1yes-cloud-executor&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer ${ONE_YES_CLOUD_TOKEN}&quot;
+      }
+    }
+  }
+}</code></pre>
 <p>Перед платным запуском получите <a href="https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote">текущую цену Engine</a> и согласуйте её с пользователем. На момент публикации тариф составляет 0,89 ₽/мин с посекундным учётом, потолок одного вызова — 4,43 ₽.</p>
 <p>Для прямого HTTP-вызова отправьте JSON с заголовками <code>Authorization: Bearer &lt;токен кошелька&gt;</code>, <code>Content-Type: application/json</code> и уникальным <code>Idempotency-Key</code>. Пример запроса фактов к учебной конфигурации:</p>
 <pre><code class="language-http">POST https://cloud.1yes.pro/cloud/v1/run/1yes/engine-executor/facts
