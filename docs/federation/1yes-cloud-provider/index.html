@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Облачный провайдер 1Yes (кошелёк, облачная индексация графа и запуски) – 1yes/1yes-cloud-provider</title>
+<title>Облачный провайдер 1Yes (оплата услуг, облачная индексация графа и запуски) – 1yes/1yes-cloud-provider</title>
 <link rel="alternate" type="text/markdown" href="index.md" title="Версия для агента (Markdown)">
 <style>
   body { margin: 0; background: #fff; color: #262d30; font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -26,15 +26,15 @@
 <body>
 <main>
 <p class="nav"><a href="../../index.html">← Все инструменты 1Yes</a> · <a href="../1c/index.html">Мастер подключения 1С</a> · <a href="../engine-executor/index.html">Исполнитель 1С</a> · <a href="../graph-index/index.html">Граф 1С</a></p>
-<h1>Облачный провайдер 1Yes (кошелёк, облачная индексация графа и запуски) – <code>1yes/1yes-cloud-provider</code></h1><p>Обзор возможностей облака. Для работы с графом используйте клиент из навыка 1c-config-chat.</p>
-<p class="lead">Навык и CLI-инструменты (cloud_client.py, oafcloud.py) для входа в облако 1Yes, управления кошельком (аванс 50 RUB), облачной индексации графа конфигурации 1С, запуска приложений с посекундной оплатой и публикации своих контейнеров. Версия для агента – <a href="index.md">index.md</a>.</p>
+<h1>Облачный провайдер 1Yes (оплата услуг, облачная индексация графа и запуски) – <code>1yes/1yes-cloud-provider</code></h1><p>Обзор возможностей облака. Для работы с графом используйте клиент из навыка 1c-config-chat.</p>
+<p class="lead">Навык и CLI-инструменты (cloud_client.py, oafcloud.py) для входа в облако 1Yes, внесения аванса за услуги (стартовый бонус 50 ₽), облачной индексации графа конфигурации 1С, запуска приложений с посекундной оплатой и публикации своих контейнеров. Версия для агента – <a href="index.md">index.md</a>.</p>
 
 <p><span class="mark">актуально · v0.4.1 · 2026-11-27</span> Распространение: открытый пакет (<code>0 ₽</code>), установка агентом с проверкой контрольной суммы SHA-256. Изменения: облачная индексация графа (/cloud/v1/graphs/*), ориентир стоимости compute и уточнённый список прав (calls/keeps).</p>
 
 <h2>Что умеет</h2>
 <ul>
-  <li>Вход в аккаунт Облака 1Yes (<code>cloud_client.py login</code>) и автоматическое начисление <strong>50 ₽</strong> стартового аванса новым пользователям.</li>
-  <li>Управление кошельком (<code>wallet</code>, <code>topup</code>, контроль баланса и истории операций).</li>
+  <li>Вход в аккаунт Облака 1Yes (<code>cloud_client.py login</code>) и автоматическое начисление <strong>50 ₽</strong> стартового бонуса новым пользователям.</li>
+  <li>Аванс за услуги Облака 1Yes (<code>wallet</code>, <code>topup</code>, доступная для запусков сумма и история операций).</li>
   <li>Запуск <strong>облачной индексации графа конфигурации 1С</strong> (<code>graph index</code>, <code>graph status</code>, <code>graph list</code>) — см. также страницу сервиса <code>/federation/graph-index/</code>.</li>
   <li>Облачный запуск <strong>исполнителя кода 1С</strong> с посекундной тарификацией — см. <code>/federation/engine-executor/</code>.</li>
 </ul>
@@ -48,7 +48,7 @@
 </table>
 <pre># Проверка контрольной суммы и установка
 echo "42fe1d770fbe32ac0f5638d0e217b57a05709955beada9a9f983d2e8d965d794  1yes-cloud-provider-0.4.1.tar.gz" | shasum -a 256 -c -
-# Вход в Облако 1Yes и проверка баланса / тарифов
+# Вход в Облако 1Yes и проверка доступной суммы и тарифов
 python3 ~/.claude/skills/1yes-cloud-provider/scripts/cloud_client.py login --name &quot;Чат 1С&quot;
 python3 ~/.claude/skills/1yes-cloud-provider/scripts/cloud_client.py info
 python3 ~/.claude/skills/1yes-cloud-provider/scripts/cloud_client.py wallet</pre>

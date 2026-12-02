@@ -4,12 +4,12 @@
 # Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
 # Change Date: 2029-11-27. Change License: Apache-2.0.
 # OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
-"""Клиент Облака 1Yes (облачный запуск и авансовый кошелёк) для агентов и терминала. Только стандартная библиотека Python.
+"""Клиент Облака 1Yes (облачный запуск и аванс за услуги) для агентов и терминала. Только стандартная библиотека Python.
 
   cloud_client.py info                                          прайс-лист, приложения и эндпоинты облака
-  cloud_client.py login [--name "Claude Code"]                  вход через 1Yes (device flow, +50 ₽ новым)
-  cloud_client.py wallet                                        баланс кошелька, история и ссылка пополнения
-  cloud_client.py topup <сумма_руб>                             получить ссылку пополнения CloudPayments
+  cloud_client.py login [--name "Claude Code"]                  вход через 1Yes (device flow, стартовый бонус для новых пользователей)
+  cloud_client.py wallet                                        доступная для запусков сумма, история и ссылка для внесения аванса
+  cloud_client.py topup <сумма_руб>                             получить ссылку для внесения аванса через CloudPayments
   cloud_client.py run 1yes/engine-executor /scenario --json ... запустить облачное приложение и показать цену
   cloud_client.py mcp-config [1yes/engine-executor]             вывести mcpServers JSON для внешнего агента
   cloud_client.py graph list|index|status|reindex|token|delete  индексация графа конфигурации 1С в облаке 1Yes
@@ -147,20 +147,20 @@ def _redact_graph_token_response(data: Any, token_path: Path) -> Any:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Клиент Облака 1Yes (облачный запуск и кошелёк)")
+    p = argparse.ArgumentParser(description="Клиент Облака 1Yes (облачный запуск и оплата услуг)")
     p.add_argument("--url", default=DEFAULT_CLOUD_URL, help=f"адрес шлюза облака (по умолчанию {DEFAULT_CLOUD_URL})")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("info", help="тарифы, приложения и эндпоинты")
     sub.add_parser("apps", help="список облачных приложений")
 
-    lp = sub.add_parser("login", help="войти в 1Yes и получить облачный токен (+50 ₽ новому пользователю)")
+    lp = sub.add_parser("login", help="войти в 1Yes и получить облачный токен (стартовый бонус новому пользователю)")
     lp.add_argument("--name", default="Агент 1С", help="имя клиента")
     lp.add_argument("--no-wait", action="store_true", help="только выдать ссылку без ожидания")
 
-    sub.add_parser("wallet", help="баланс кошелька и последние списания")
+    sub.add_parser("wallet", help="доступная для запусков сумма и последние списания")
 
-    tp = sub.add_parser("topup", help="создать ссылку пополнения счёта")
+    tp = sub.add_parser("topup", help="создать ссылку для внесения аванса")
     tp.add_argument("amount", type=int, help="сумма в рублях (10..50000)")
 
     rp = sub.add_parser("run", help="запустить облачное приложение")
@@ -269,7 +269,7 @@ def main() -> None:
         if hdrs.get("x-1yes-cost-rub"):
             print(
                 f"\n[Облако 1Yes] Запуск стоил {hdrs['x-1yes-cost-rub']} ₽ "
-                f"({hdrs.get('x-1yes-duration-sec', '?')} с) · остаток: {hdrs.get('x-1yes-balance-rub', '?')} ₽",
+                f"({hdrs.get('x-1yes-duration-sec', '?')} с) · доступно для запусков: {hdrs.get('x-1yes-balance-rub', '?')} ₽",
                 file=sys.stderr,
             )
         sys.exit(0 if 200 <= st < 300 else 1)

@@ -179,7 +179,7 @@ def finalize(stage, out, participant, release_date):
             card["package"] = {"url": f"{RELEASE_URL}/v{version}/{archive_name}", "sha256": digest}
             card["versions"] = [{
                 "version": version, "date": release_date.isoformat(),
-                "changes": UNIT_CHANGES.get(name, DEFAULT_CHANGES),
+                "changes": release_changes(name, version),
                 "rights_wider": False,
             }]
             (cards / name).mkdir()
@@ -188,6 +188,14 @@ def finalize(stage, out, participant, release_date):
             raise ValueError("all skills must have the same version")
         (assets / "SHA256SUMS").write_text("".join(sums), encoding="utf-8")
         release.rename(out)
+
+
+def release_changes(name, version):
+    if version == "0.4.4":
+        if name in {"1c-config-chat", "1c-executor-setup"}:
+            return "Уточнены обозначения аванса, стартового бонуса и суммы, доступной для запусков."
+        return "Обновление версии пакета. Инструкции и права доступа прежние."
+    return UNIT_CHANGES.get(name, DEFAULT_CHANGES)
 
 
 def main():

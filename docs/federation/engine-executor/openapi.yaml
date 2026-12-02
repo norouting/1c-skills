@@ -6,7 +6,7 @@ info:
   x-owner: 1Yes (участник федерации 1yes), support@1yes.pro
   summary: "Исполняет код конфигурации 1С без платформы и без базы данных: факты кода объекта (object_facts) и прогон сценариев формы и проведения (run_scenario)."
   description: |
-    Пилот Облака 1Yes. Вход по токену кошелька. Проверьте доступ и тариф перед запуском.
+    Пилот Облака 1Yes. Вход по токену доступа. Проверьте доступ и тариф перед запуском.
   license:
     name: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
     identifier: BUSL-1.1
@@ -30,7 +30,7 @@ security:
 x-mcp:
   url: https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor
   configuration: repository_id в аргументах MCP или в query. Список доступных конфигураций возвращает repo_info.
-  authentication: Bearer-токен кошелька 1Yes
+  authentication: Bearer-токен доступа к Облаку 1Yes
   tools:
   - name: object_facts
     billing: per-second
@@ -104,7 +104,7 @@ paths:
         '401':
           $ref: '#/components/responses/Error'
         '501':
-          description: Подписанные заказы федерации пока недоступны. Кошелёк сохраняет прежний баланс.
+          description: Подписанные заказы федерации пока недоступны. Списание не производится.
         '402':
           $ref: '#/components/responses/Error'
         '403':
@@ -114,7 +114,7 @@ paths:
       x-behavior:
         dataClass: commercial
         action: read
-        billing: Посекундная оплата из кошелька.
+        billing: Посекундная оплата за услуги Облака 1Yes.
   /cloud/v1/run/1yes/engine-executor/scenario:
     post:
       operationId: run_scenario
@@ -187,7 +187,7 @@ paths:
         '401':
           $ref: '#/components/responses/Error'
         '501':
-          description: Подписанные заказы федерации пока недоступны. Кошелёк сохраняет прежний баланс.
+          description: Подписанные заказы федерации пока недоступны. Списание не производится.
         '402':
           $ref: '#/components/responses/Error'
         '403':
@@ -197,7 +197,7 @@ paths:
       x-behavior:
         dataClass: commercial
         action: read
-        billing: Посекундная оплата из кошелька.
+        billing: Посекундная оплата за услуги Облака 1Yes.
   /oaf/v1/quote:
     servers:
     - url: https://tools.1yes.pro/federation/engine-executor
@@ -217,7 +217,7 @@ components:
     walletBearer:
       type: http
       scheme: bearer
-      description: Токен кошелька из входа в Облако 1Yes.
+      description: Токен доступа, выданный при входе в Облако 1Yes.
   parameters:
     requestKey:
       name: Idempotency-Key

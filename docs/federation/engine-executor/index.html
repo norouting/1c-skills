@@ -38,11 +38,11 @@
 <ol>
 <li><strong><code>object_facts</code> (<code>/facts</code>)</strong> — за секунды снимает карточку фактов объекта (6 видов: <code>required</code>, <code>register</code>, <code>read</code>, <code>write</code>, <code>validation</code>, <code>movement</code>) с точными <code>path:line</code>, процедурами, условиями и перехватами расширений. Заменяет десятки слепых поисков по модулям.</li>
 <li><strong><code>run_scenario</code> (<code>/scenario</code>)</strong> — прогоняет реальный сценарий работы пользователя с формой и объектом (открытие, <code>data</code>, <code>change</code>, <code>press</code>, запись, проведение) с учётом подписок и расширений.</li>
-<li><strong><code>repo_info</code> и <code>wallet_status</code></strong> — бесплатная проверка конфигурации, возможностей и остатка на счёте.</li>
+<li><strong><code>repo_info</code> и <code>wallet_status</code></strong> — бесплатная проверка конфигурации, возможностей и суммы, доступной для запусков.</li>
 </ol>
 <p>Систему пользователя не меняет: базы нет, исполнение в памяти, внешних вызовов из кода 1С не делает.</p>
 <h2>Подключение из ББ</h2>
-<p>Войдите в <a href="https://cloud.1yes.pro/wallet">кошелёк 1Yes</a> через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code> и передавайте токен кошелька на этот адрес. Бесплатные инструменты <code>wallet_status</code> и <code>repo_info</code> показывают баланс и конфигурации, доступные вашему аккаунту.</p>
+<p>Войдите в <a href="https://cloud.1yes.pro/wallet">личный кабинет 1Yes</a> через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code> и передавайте токен доступа на этот адрес. Бесплатные инструменты <code>wallet_status</code> и <code>repo_info</code> показывают доступную для запусков сумму и конфигурации, доступные вашему аккаунту.</p>
 <p>Для версии навыка 0.4.3 в пилоте используйте следующий блок MCP. Команда mcp-config этой версии выдаёт адрес совместимости. Переменную ONE_YES_CLOUD_TOKEN задайте в окружении ББ.</p>
 <pre><code>{
   &quot;mcpServers&quot;: {
@@ -56,7 +56,7 @@
   }
 }</code></pre>
 <p>Перед платным запуском получите <a href="https://tools.1yes.pro/federation/engine-executor/oaf/v1/quote">текущую цену Engine</a> и согласуйте её с пользователем. На момент публикации тариф составляет 0,89 ₽/мин с посекундным учётом, потолок одного вызова — 4,43 ₽.</p>
-<p>Для прямого HTTP-вызова отправьте JSON с заголовками <code>Authorization: Bearer &lt;токен кошелька&gt;</code>, <code>Content-Type: application/json</code> и уникальным <code>Idempotency-Key</code>. Пример запроса фактов к учебной конфигурации:</p>
+<p>Для прямого HTTP-вызова отправьте JSON с заголовками <code>Authorization: Bearer &lt;токен доступа&gt;</code>, <code>Content-Type: application/json</code> и уникальным <code>Idempotency-Key</code>. Пример запроса фактов к учебной конфигурации:</p>
 <pre><code class="language-http">POST https://cloud.1yes.pro/cloud/v1/run/1yes/engine-executor/facts
 
 {&quot;repository_id&quot;:&quot;demo-1c&quot;,&quot;object&quot;:&quot;Документ.ЗаказКлиента&quot;}
@@ -65,7 +65,7 @@
 <p>Ответ содержит результат и запись <code>_billing</code> со стоимостью и остатком. Сохраните результат первого вызова. Если связь оборвалась, повторите тот же запрос с прежним ключом. Для завершённой операции получите квитанцию первого списания.</p>
 <h3>Локальный запуск</h3>
 <p>Бинарники для macOS, Linux и Windows и файл проверки SHA256SUMS доступны в <a href="https://github.com/norouting/1yes-engine/releases/tag/v0.4.2">релизе 1Yes Engine v0.4.2</a>. Установка через ББ — навык <code>1yes/1c-engine-local</code>.</p>
-<p>В пилоте оплата проходит через кошелёк 1Yes. Подписанные заказы федерации пока недоступны.</p>
+<p>Аванс за услуги Облака 1Yes можно внести в личном кабинете. Подписанные заказы федерации пока недоступны.</p>
 <h2>Лицензия</h2>
 <p>Коннектор использует BUSL-1.1 с дополнением федерации об обходе. Лицензия бинарников 1Yes Engine – BUSL-1.1.</p>
 <pre>License / Лицензия: BUSL-1.1 AND LicenseRef-OAF-AC-1.0 – unit 1yes/engine-executor, card https://github.com/1yes-pro/federation/blob/main/registry/units/1yes/engine-executor/card.yaml

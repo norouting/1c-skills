@@ -42,8 +42,8 @@
 </ol>
 <h2>Как построить и прочитать граф из ББ</h2>
 <ol>
-<li>Войдите в <a href="https://cloud.1yes.pro/wallet">кошелёк Облака 1Yes</a> и проверьте доступ аккаунта. Посмотрите <a href="https://tools.1yes.pro/federation/graph-index/oaf/v1/quote">цену графа</a> и согласуйте с пользователем сборку и последующее хранение.</li>
-<li>Отправьте <code>POST https://cloud.1yes.pro/cloud/v1/graphs/index</code> с токеном кошелька в <code>Authorization: Bearer</code>, заголовком <code>Content-Type: application/json</code> и уникальным <code>Idempotency-Key</code>. Передайте название и HTTPS-адрес репозитория. Токен чтения Git нужен для закрытого репозитория.</li>
+<li>Войдите в <a href="https://cloud.1yes.pro/wallet">личный кабинет Облака 1Yes</a> и проверьте доступ аккаунта. Посмотрите <a href="https://tools.1yes.pro/federation/graph-index/oaf/v1/quote">цену графа</a> и согласуйте с пользователем сборку и последующее хранение.</li>
+<li>Отправьте <code>POST https://cloud.1yes.pro/cloud/v1/graphs/index</code> с токеном доступа в <code>Authorization: Bearer</code>, заголовком <code>Content-Type: application/json</code> и уникальным <code>Idempotency-Key</code>. Передайте название и HTTPS-адрес репозитория. Токен чтения Git нужен для закрытого репозитория.</li>
 </ol>
 <pre><code class="language-json">{&quot;title&quot;:&quot;Учебная конфигурация&quot;,&quot;git_url&quot;:&quot;https://github.com/zeegin/OpenSubsystemsLibrary&quot;,&quot;branch&quot;:&quot;master&quot;}
 </code></pre>
@@ -59,9 +59,9 @@
 <li><strong>Индексация и переиндексация (<code>0.45 ₽ / мин</code>):</strong> ориентир <strong>~1.5–4 ₽</strong> для небольших/средних конфигураций (УНФ, БП, УТ, ЗУП, ДО) и пересборки, <strong>~7–12 ₽</strong> для крупных (КА, ERP, УХ). При сбое сборки — <code>0 ₽</code>.</li>
 <li><strong>Хранение графа (<code>5.00 ₽ / ГБ·мес</code>):</strong> ориентир <strong>~3–5 ₽ / мес</strong> (БП, ДО ~0.5–1 ГБ), <strong>~8–14 ₽ / мес</strong> (УТ, ЗУП, УНФ ~1.5–2.8 ГБ) и <strong>~25–42 ₽ / мес</strong> (КА, ERP, УХ ~4.5–8.4 ГБ); при удалении графа списание за хранение прекращается.</li>
 <li>Обязательная оговорка пользователю: <em>по вашей конфигурации итоговая стоимость индексации и хранения может немного отличаться — зависит от размера, количества модулей, форм и расширений</em>.</li>
-<li>Новым пользователям при входе начисляется <strong>50 ₽</strong> стартового аванса.</li>
+<li>Новым пользователям при входе начисляется <strong>50 ₽</strong> стартового бонуса.</li>
 </ul>
-<p>В пилоте оплата проходит через кошелёк 1Yes. Подписанные заказы федерации пока недоступны.</p>
+<p>Аванс за услуги Облака 1Yes можно внести в личном кабинете. Подписанные заказы федерации пока недоступны.</p>
 <h2>Данные, хранение и поддержка</h2>
 <ul>
 <li>Модели: никаких (детерминированный структурный парсер конфигурации).</li>
