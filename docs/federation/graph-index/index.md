@@ -23,7 +23,7 @@
    {"title":"Учебная конфигурация","git_url":"https://github.com/zeegin/OpenSubsystemsLibrary","branch":"master"}
    ```
 
-3. Ответ `201` содержит `id`. Если запрос оборвался, повторите его с прежним ключом. Опрашивайте `GET /cloud/v1/graphs/{id}` на том же облаке до завершения и проверьте начисление. Свои графы можно посмотреть через `GET /cloud/v1/graphs`.
+3. Ответ `201` содержит `job_id`. Подставляйте его вместо `{id}` в запросах статуса, выпуска токена и удаления. Если запрос оборвался, повторите его с прежним ключом. Опрашивайте `GET /cloud/v1/graphs/{id}` на том же облаке до завершения и проверьте начисление. Свои графы можно посмотреть через `GET /cloud/v1/graphs`.
 4. Выпустите токен чтения через `POST /cloud/v1/graphs/{id}/token`. Сохраните его как `ONE_YES_GRAPH_TOKEN` и используйте возвращённый `mcpServers`. Чтение доступно через MCP `https://tools.1yes.pro/federation/graph-index/mcp/templatize` и `https://tools.1yes.pro/federation/graph-index/mcp/entrypoints`.
 5. Для обновления графа согласуйте новый платный запуск и вызовите `POST /cloud/v1/graphs/{id}/reindex`. Для прекращения хранения удалите граф через `DELETE /cloud/v1/graphs/{id}` и проверьте, что он исчез из списка аккаунта.
 

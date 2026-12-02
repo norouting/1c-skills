@@ -81,11 +81,19 @@ paths:
       - $ref: '#/components/parameters/requestKey'
       responses:
         '201':
-          description: Задача создана или найдена по ключу. Поле id используется для получения результата.
+          description: Задача создана или найдена по ключу. Поле job_id используется для получения результата.
           content:
             application/json:
               schema:
                 type: object
+                required: [job_id, repo_id]
+                properties:
+                  job_id:
+                    type: string
+                    description: Идентификатор задачи для запросов статуса и управления.
+                  repo_id:
+                    type: string
+                    description: Идентификатор репозитория для чтения графа по MCP.
         '400':
           $ref: '#/components/responses/Error'
         '401':

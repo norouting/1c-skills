@@ -48,7 +48,7 @@
 <pre><code class="language-json">{&quot;title&quot;:&quot;Учебная конфигурация&quot;,&quot;git_url&quot;:&quot;https://github.com/zeegin/OpenSubsystemsLibrary&quot;,&quot;branch&quot;:&quot;master&quot;}
 </code></pre>
 <ol start="3">
-<li>Ответ <code>201</code> содержит <code>id</code>. Если запрос оборвался, повторите его с прежним ключом. Опрашивайте <code>GET /cloud/v1/graphs/{id}</code> на том же облаке до завершения и проверьте начисление. Свои графы можно посмотреть через <code>GET /cloud/v1/graphs</code>.</li>
+<li>Ответ <code>201</code> содержит <code>job_id</code>. Подставляйте его вместо <code>{id}</code> в запросах статуса, выпуска токена и удаления. Если запрос оборвался, повторите его с прежним ключом. Опрашивайте <code>GET /cloud/v1/graphs/{id}</code> на том же облаке до завершения и проверьте начисление. Свои графы можно посмотреть через <code>GET /cloud/v1/graphs</code>.</li>
 <li>Выпустите токен чтения через <code>POST /cloud/v1/graphs/{id}/token</code>. Сохраните его как <code>ONE_YES_GRAPH_TOKEN</code> и используйте возвращённый <code>mcpServers</code>. Чтение доступно через MCP <code>https://tools.1yes.pro/federation/graph-index/mcp/templatize</code> и <code>https://tools.1yes.pro/federation/graph-index/mcp/entrypoints</code>.</li>
 <li>Для обновления графа согласуйте новый платный запуск и вызовите <code>POST /cloud/v1/graphs/{id}/reindex</code>. Для прекращения хранения удалите граф через <code>DELETE /cloud/v1/graphs/{id}</code> и проверьте, что он исчез из списка аккаунта.</li>
 </ol>
