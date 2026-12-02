@@ -42,13 +42,13 @@
 </ol>
 <p>Систему пользователя не меняет: базы нет, исполнение в памяти, внешних вызовов из кода 1С не делает.</p>
 <h2>Подключение из ББ</h2>
-<p>Войдите в <a href="https://cloud.1yes.pro/wallet">личный кабинет 1Yes</a> через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code> и передавайте токен доступа на этот адрес. Бесплатные инструменты <code>wallet_status</code> и <code>repo_info</code> показывают доступную для запусков сумму и конфигурации, доступные вашему аккаунту.</p>
-<p>Для версии навыка 0.4.3 в пилоте используйте следующий блок MCP. Команда mcp-config этой версии выдаёт адрес совместимости. Переменную ONE_YES_CLOUD_TOKEN задайте в окружении ББ.</p>
+<p>Войдите в <a href="https://cloud.1yes.pro/wallet">личный кабинет 1Yes</a> через обычное подтверждение устройства. Для пилота укажите в настройках MCP адрес <code>https://tools.1yes.pro/federation/engine-executor/mcp</code> и передавайте токен доступа на этот адрес. Бесплатные инструменты <code>wallet_status</code> и <code>repo_info</code> показывают доступную для запусков сумму и конфигурации, доступные вашему аккаунту.</p>
+<p>Команда cloud_client.py mcp-config в навыке 0.4.3 выдаёт этот адрес PROD. Задайте ONE_YES_CLOUD_TOKEN в окружении ББ.</p>
 <pre><code>{
   &quot;mcpServers&quot;: {
     &quot;1yes-cloud-executor&quot;: {
       &quot;type&quot;: &quot;http&quot;,
-      &quot;url&quot;: &quot;https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor&quot;,
+      &quot;url&quot;: &quot;https://tools.1yes.pro/federation/engine-executor/mcp&quot;,
       &quot;headers&quot;: {
         &quot;Authorization&quot;: &quot;Bearer ${ONE_YES_CLOUD_TOKEN}&quot;
       }

@@ -17,7 +17,7 @@
 ## Как построить и прочитать граф из ББ
 
 1. Войдите в [личный кабинет Облака 1Yes](https://cloud.1yes.pro/wallet) и проверьте доступ аккаунта. Посмотрите [цену графа](https://tools.1yes.pro/federation/graph-index/oaf/v1/quote) и согласуйте с пользователем сборку и последующее хранение.
-2. Отправьте `POST https://cloud.1yes.pro/cloud/v1/graphs/index` с токеном доступа в `Authorization: Bearer`, заголовком `Content-Type: application/json` и уникальным `Idempotency-Key`. Передайте название и HTTPS-адрес репозитория. Токен чтения Git нужен для закрытого репозитория.
+2. Отправьте `POST https://cloud.1yes.pro/cloud/v1/graphs/index` или через шлюз инструментов `POST https://tools.1yes.pro/federation/graph-index/v1/index` с токеном доступа в `Authorization: Bearer`, заголовком `Content-Type: application/json` и уникальным `Idempotency-Key`. Передайте название и HTTPS-адрес репозитория. Токен чтения Git нужен для закрытого репозитория.
 
    ```json
    {"title":"Учебная конфигурация","git_url":"https://github.com/zeegin/OpenSubsystemsLibrary","branch":"master"}
