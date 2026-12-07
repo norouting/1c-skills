@@ -52,7 +52,7 @@ POST https://cloud.1yes.pro/cloud/v1/run/1yes/engine-executor/facts
 
 ### Локальный запуск
 
-Бинарники для macOS, Linux и Windows и файл проверки SHA256SUMS доступны в [релизе 1Yes Engine v0.4.2](https://github.com/norouting/1yes-engine/releases/tag/v0.4.2). Установка через ББ — навык `1yes/1c-engine-local`.
+Бинарники для macOS, Linux и Windows и файл проверки SHA256SUMS доступны в [релизе 1Yes Engine v0.4.2](https://github.com/norouting/1yes-engine/releases/tag/v0.4.2). Инструкция локальной установки и подключения — в [SKILL.md исполнителя](https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md) и в `references/executor.md` внутри навыков 1С.
 
 Аванс за услуги Облака 1Yes можно внести в личном кабинете. Подписанные заказы федерации пока недоступны.
 

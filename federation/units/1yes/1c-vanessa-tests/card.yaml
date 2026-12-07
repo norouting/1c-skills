@@ -1,68 +1,83 @@
 v: 1
-id: "1yes/1c-vanessa-tests"
-title: "Тесты Vanessa Automation для 1С"
-summary: "Сценарий тестирования по конфигурации и автотест .feature для Vanessa Automation с шагами, сверенными с её библиотекой."
-author: "1yes"
-kind: "skill"
+id: 1yes/1c-vanessa-tests
+title: Тесты Vanessa Automation для 1С
+summary: Сценарий тестирования по конфигурации и автотест .feature для Vanessa Automation
+  с шагами, сверенными с её библиотекой.
+author: 1yes
+kind: skill
 distribution:
-  code: "open"
-  obtain: "free"
+  code: open
+  obtain: free
   execution:
-    - "avatar"
+  - avatar
   pay:
-    - "none"
+  - none
 license:
-  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  unit: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
   change:
-    date: "2029-11-27"
-    license: "Apache-2.0"
+    date: '2029-11-27'
+    license: Apache-2.0
   components:
-    - name: "Vanessa Automation – библиотека шагов (scripts/va_steps.json)"
-      license: "BSD-3-Clause"
-      note: "https://github.com/Pr-Mex/vanessa-automation"
-    - name: "1yes-engine"
-      license: "BUSL-1.1"
-      note: "необязателен; https://github.com/norouting/1yes-engine"
+  - name: Vanessa Automation – библиотека шагов (scripts/va_steps.json)
+    license: BSD-3-Clause
+    note: https://github.com/Pr-Mex/vanessa-automation
+  - name: 1yes-engine
+    license: BUSL-1.1
+    note: необязателен; https://github.com/norouting/1yes-engine
 rights:
   takes:
-    - "задача, решение или правка"
-    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+  - задача, решение или правка
+  - выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека
   calls:
-    - "удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или cloud-mcp в .1c-project.json)"
+  - удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или
+    cloud-mcp в .1c-project.json)
+  - https://github.com/norouting/1yes-engine (скачивание локального бинарника engine
+    и SHA256SUMS — только при явном выборе локальной установки пользователем)
   models: []
-  keeps: "файлы сценария и автотеста в рабочей папке пользователя и реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый исполнитель может кэшировать факты объекта."
+  keeps: .1c-project.json без секретов (добавляется в .git/info/exclude); файлы сценария
+    и автотеста в рабочей папке пользователя и реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json
+    (0600, при использовании executor.py). Подключённый исполнитель может кэшировать
+    факты объекта.
   requires:
-    - "чтение каталога выгрузки"
-    - "запись в рабочую папку"
-    - "запуск python3"
-    - "запуск локального engine (local-mcp/local-cli, опционально)"
-    - "отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании remote-mcp/cloud-mcp)"
+  - чтение каталога выгрузки
+  - запись в рабочую папку
+  - запуск python3
+  - запуск локального engine (local-mcp/local-cli, опционально)
+  - отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании
+    remote-mcp/cloud-mcp)
+  - запись .1c-project.json и .git/info/exclude (при подключении исполнителя)
 classes:
   func:
-    - "20812"
-    - "20814"
+  - '20812'
+  - '20814'
   work:
-    - "test"
+  - test
   sys:
-    - "1c"
+  - 1c
   role:
-    - "2519"
+  - '2519'
 price:
-  currency: "RUB"
-  tax: "included"
+  currency: RUB
+  tax: included
   units:
-    - unit: "once"
-      retail: "0.00"
+  - unit: once
+    retail: '0.00'
 connections: []
-package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-vanessa-tests-0.4.2.tar.gz"
-  sha256: "sha256:a4ed091ffc26ea973b23725163587586e95345afd1a6938e58086b09f27c3cc2"
 jurisdictions:
-  - "RU"
-regulated: "none"
-complaints: "crew@1yes.pro"
+- RU
+regulated: none
+complaints: crew@1yes.pro
 versions:
-  - version: "0.4.2"
-    date: "2026-11-30"
-    changes: "обновление руководств и пакета навыка"
-    rights_wider: false
+- version: 0.4.7
+  date: '2026-12-03'
+  changes: Проверка доверия .1c-project.json охватывает выбор каталогов, профиля и
+    состояния локального исполнителя (единый executor.py с 0.4.6).
+  rights_wider: false
+- version: 0.4.3
+  date: '2026-12-01'
+  changes: Подпись автора; защита .1c-project.json (исключение из git, проверка доверия
+    и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.
+  rights_wider: false
+package:
+  url: https://github.com/norouting/1c-skills/releases/download/v0.4.7/1c-vanessa-tests-0.4.7.tar.gz
+  sha256: sha256:8bb112a6c3d6ac9d6600be236b278bb013679564f63101843fb83d0c9ac90a74

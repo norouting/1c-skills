@@ -87,7 +87,7 @@ python3 <папка навыка>/scripts/task.py init 1c-tasks/<имя> --sourc
 
 ## Факты кода объекта (`object_facts`) на всех этапах
 
-Если в каталоге конфигурации подключён исполнитель кода (манифест `.1c-project.json` из навыка `1c-executor-setup` или бинарник `` `engine` `` в `PATH`), на **любом этапе** подгружай карточку статических фактов по ключевым объектам до массового чтения модулей. **Перед первым использованием чужого `.1c-project.json`** (из клонированного репозитория или созданного не этим пользователем) покажи человеку его `mode`, `url`, `binary`, `repo_root` (и `token_file`, если указан) и получи явное согласие (`executor.py trust` или пересоздание через `executor.py init`).
+Если в каталоге конфигурации подключён исполнитель кода (манифест `.1c-project.json` — настройка в [`references/executor.md`](references/executor.md), или бинарник `` `engine` `` в `PATH`), на **любом этапе** подгружай карточку статических фактов по ключевым объектам до массового чтения модулей. **Перед первым использованием чужого `.1c-project.json`** (из клонированного репозитория или созданного не этим пользователем) покажи человеку его `mode`, `url`, `binary`, `repo_root` (и `token_file`, если указан) и получи явное согласие (`executor.py trust` или пересоздание через `executor.py init`).
 
 ```bash
 python3 <папка навыка>/scripts/executor.py run facts --repo <репо> --object Документ.ЗаказКлиента [--refresh]
@@ -115,8 +115,8 @@ python3 <папка навыка>/scripts/executor.py run facts --repo <репо
 
 ## Рядом с задачей
 
-- **Проверка поведения по исполнению** – если в репо конфигурации подключён манифест `.1c-project.json` (навык
-  `1c-executor-setup`), сначала снимай факты объекта (`executor.py run facts --repo <репо> --object <Объект>`), а спорные
+- **Проверка поведения по исполнению** – если в репо конфигурации подключён манифест `.1c-project.json` (инструкция
+  [`references/executor.md`](references/executor.md)), сначала снимай факты объекта (`executor.py run facts --repo <репо> --object <Объект>`), а спорные
   гипотезы динамического поведения (заполнение, проверки, движения) подтверждай командой
   `python3 <папка навыка>/scripts/executor.py run scenario --repo <репо> --object <Объект> --args '<JSON>'`. Если
   исполнитель недоступен (код выхода 4), опирайся на выгрузку и явно укажи, что поведение подтверждено только чтением
@@ -133,7 +133,8 @@ python3 <папка навыка>/scripts/executor.py run facts --repo <репо
 
 ## Навигация по навыкам 1С
 - **Вверх (главная карта):** [`1c-developer`](../1c-developer/SKILL.md)
-- **Рядом:** [`1c-executor-setup`](../1c-executor-setup/SKILL.md) · [`1c-query`](../1c-query/SKILL.md) · [`1c-vanessa-tests`](../1c-vanessa-tests/SKILL.md) · [`1c-config-index`](../1c-config-index/SKILL.md) · [`1c-base-link`](../1c-base-link/SKILL.md)
+- **Справочные инструкции этого навыка:** [`references/config-source.md`](references/config-source.md) · [`references/executor.md`](references/executor.md) · [`references/live-base.md`](references/live-base.md)
+- **Рядом:** [`1c-config-chat`](../1c-config-chat/SKILL.md) · [`1c-query`](../1c-query/SKILL.md) · [`1c-vanessa-tests`](../1c-vanessa-tests/SKILL.md)
 
 ## Лицензия
 

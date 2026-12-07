@@ -62,30 +62,26 @@
 <table>
   <tr><th>Вариант</th><th>Как работает</th></tr>
   <tr><td><strong>В облаке 1Yes (рекомендуем)</strong></td><td>Без установки и нагрузки на компьютер; новым пользователям при входе начисляется <strong>50 ₽</strong> стартового бонуса, тарификация посекундная (ориентир <strong>~0.30–0.50 ₽</strong> за прогон). После каждого запуска агент показывает точную стоимость и сумму, доступную для запусков. Живой MCP: <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code>, описание и контракт: <a href="../engine-executor/index.html">1yes/engine-executor</a>.</td></tr>
-  <tr><td><strong>Локально на компьютере</strong></td><td>Установка подписанного бинарника <code>engine</code> (macOS universal notarized, Linux, Windows) через пакет <code>1yes/1c-engine-local</code> и настройка <code>.1c-project.json</code> через <code>1yes/1c-executor-setup</code>.</td></tr>
+  <tr><td><strong>Локально на компьютере</strong></td><td>Установка подписанного бинарника <code>engine</code> (macOS universal notarized, Linux, Windows) из <a href="https://github.com/norouting/1yes-engine/releases/latest">norouting/1yes-engine</a> со сверкой <code>SHA256SUMS</code> и настройка <code>.1c-project.json</code> по инструкции <code>references/executor.md</code> внутри навыка (или <a href="https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md">1yes-engine/SKILL.md</a>).</td></tr>
   <tr><td><strong>Пока без исполнителя</strong></td><td>Работа только по исходникам конфигурации.</td></tr>
 </table>
 
 <h3>Шаг 4 из 4. Живая база 1С (опционально, только чтение)</h3>
-<p>Подключение к живой базе 1С для чтения включённых функциональных опций, констант и точечных данных: база никуда не выгружается, запросы работают <strong>только на чтение и строго с правами текущего пользователя 1С</strong> (правила — в навыке <code>1yes/1c-base-link</code>).</p>
+<p>Подключение к живой базе 1С для чтения включённых функциональных опций, констант и точечных данных: база никуда не выгружается, запросы работают <strong>только на чтение и строго с правами текущего пользователя 1С</strong> (правила — в инструкции <code>references/live-base.md</code> внутри навыка).</p>
 
-<h2>Каталог навыков и инструментов 1С (<code>v0.4.3</code>)</h2>
+<h2>Каталог навыков и инструментов 1С</h2>
 <p>Реестр карточек и лицензий: <a href="https://github.com/1yes-pro/federation">1yes-pro/federation</a> ·
-Архивы навыков: <a href="https://github.com/norouting/1c-skills/releases/tag/v0.4.3">norouting/1c-skills@v0.4.3</a> ·
+Архивы навыков: <a href="https://github.com/norouting/1c-skills/releases">norouting/1c-skills/releases</a> ·
 Бинарники <code>engine</code>: <a href="https://github.com/norouting/1yes-engine/releases/tag/v0.4.2">norouting/1yes-engine@v0.4.2</a></p>
 <table>
-  <tr><th>Единица</th><th>Назначение</th><th>Страница / архив (<code>v0.4.3</code>)</th></tr>
+  <tr><th>Единица</th><th>Назначение</th><th>Страница</th></tr>
   <tr><td><a href="../engine-executor/index.html"><code>1yes/engine-executor</code></a></td><td>Облачный исполнитель кода 1С (<code>object_facts</code>, <code>run_scenario</code>)</td><td><a href="../engine-executor/index.md">index.md</a> · <a href="../engine-executor/openapi.yaml">OpenAPI</a></td></tr>
   <tr><td><a href="../graph-index/index.html"><code>1yes/graph-index</code></a></td><td>Граф конфигурации 1С: фоновая облачная индексация + MCP графа</td><td><a href="../graph-index/index.md">index.md</a> · <a href="../graph-index/openapi.yaml">OpenAPI</a></td></tr>
-  <tr><td><a href="../1c-config-chat/index.html"><code>1yes/1c-config-chat</code></a></td><td>Чат с конфигурацией 1С</td><td><code>1c-config-chat-0.4.3.tar.gz</code> (<a href="../1c-config-chat/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-developer/index.html"><code>1yes/1c-developer</code></a></td><td>Разработчик 1С</td><td><code>1c-developer-0.4.3.tar.gz</code> (<a href="../1c-developer/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-tech-solution/index.html"><code>1yes/1c-tech-solution</code></a></td><td>Техническое решение 1С</td><td><code>1c-tech-solution-0.4.3.tar.gz</code> (<a href="../1c-tech-solution/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-executor-setup/index.html"><code>1yes/1c-executor-setup</code></a></td><td>Подключение исполнителя кода 1С</td><td><code>1c-executor-setup-0.4.3.tar.gz</code> (<a href="../1c-executor-setup/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-engine-local/index.html"><code>1yes/1c-engine-local</code></a></td><td>Локальный исполнитель кода 1С (engine v0.4.2)</td><td><code>1c-engine-local-0.4.3.tar.gz</code> (<a href="../1c-engine-local/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-query/index.html"><code>1yes/1c-query</code></a></td><td>Запросы 1С и отчёты СКД</td><td><code>1c-query-0.4.3.tar.gz</code> (<a href="../1c-query/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-vanessa-tests/index.html"><code>1yes/1c-vanessa-tests</code></a></td><td>Тесты Vanessa Automation для 1С</td><td><code>1c-vanessa-tests-0.4.3.tar.gz</code> (<a href="../1c-vanessa-tests/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-config-index/index.html"><code>1yes/1c-config-index</code></a></td><td>Исходники и индекс конфигурации 1С</td><td><code>1c-config-index-0.4.3.tar.gz</code> (<a href="../1c-config-index/index.md">md</a>)</td></tr>
-  <tr><td><a href="../1c-base-link/index.html"><code>1yes/1c-base-link</code></a></td><td>Подключение к живой базе 1С (только чтение)</td><td><code>1c-base-link-0.4.3.tar.gz</code> (<a href="../1c-base-link/index.md">md</a>)</td></tr>
+  <tr><td><a href="../1c-config-chat/index.html"><code>1yes/1c-config-chat</code></a></td><td>Чат с конфигурацией 1С</td><td><a href="../1c-config-chat/index.md">md</a></td></tr>
+  <tr><td><a href="../1c-developer/index.html"><code>1yes/1c-developer</code></a></td><td>Разработчик 1С</td><td><a href="../1c-developer/index.md">md</a></td></tr>
+  <tr><td><a href="../1c-tech-solution/index.html"><code>1yes/1c-tech-solution</code></a></td><td>Техническое решение 1С</td><td><a href="../1c-tech-solution/index.md">md</a></td></tr>
+  <tr><td><a href="../1c-query/index.html"><code>1yes/1c-query</code></a></td><td>Запросы 1С и отчёты СКД</td><td><a href="../1c-query/index.md">md</a></td></tr>
+  <tr><td><a href="../1c-vanessa-tests/index.html"><code>1yes/1c-vanessa-tests</code></a></td><td>Тесты Vanessa Automation для 1С</td><td><a href="../1c-vanessa-tests/index.md">md</a></td></tr>
 </table>
 
 <h2>Как поставить нужный навык (со сверкой SHA-256)</h2>

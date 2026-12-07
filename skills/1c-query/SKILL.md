@@ -44,11 +44,12 @@ license: BUSL-1.1 AND LicenseRef-OAF-AC-1.0 (LICENSE, RIDER.md, AGENTS.md)
 - Параметры — через `&Имя` (не зашивай значения данных в текст). `ЗНАЧЕНИЕ(...)` — только для проверенного в XML предопределённого элемента или значения перечисления.
 - Псевдонимы (`КАК ...`) не должны совпадать с ключевыми словами (`И`, `ИЛИ`, `ПО`, `КАК`, `ИЗ`, `ГДЕ`).
 - Для **консоли запросов** (плоская таблица): без фигурных скобок СКД `{...}`, без `ИТОГИ` (если о них не просили), без служебных полей, с понятными аналитику именами колонок.
-- **Проверка перед выдачей:** сверяй имена таблиц и полей через `scripts/cfg.py` и, если подключён исполнитель кода (`1c-executor-setup`) или живая база (`1c-base-link`), прогони проверку синтаксиса/компиляции запроса.
+- **Проверка перед выдачей:** сверяй имена таблиц и полей через `scripts/cfg.py` (см. [`references/config-source.md`](references/config-source.md)) и, если подключён исполнитель кода ([`references/executor.md`](references/executor.md)) или живая база ([`references/live-base.md`](references/live-base.md)), прогони проверку синтаксиса/компиляции запроса.
 
 ## Навигация по навыкам 1С
 - **Вверх (главная карта):** [`1c-developer`](../1c-developer/SKILL.md)
-- **Рядом:** [`1c-config-index`](../1c-config-index/SKILL.md) · [`1c-executor-setup`](../1c-executor-setup/SKILL.md) · [`1c-base-link`](../1c-base-link/SKILL.md) · [`1c-vanessa-tests`](../1c-vanessa-tests/SKILL.md)
+- **Справочные инструкции этого навыка:** [`references/config-source.md`](references/config-source.md) · [`references/executor.md`](references/executor.md) · [`references/live-base.md`](references/live-base.md)
+- **Рядом:** [`1c-config-chat`](../1c-config-chat/SKILL.md) · [`1c-vanessa-tests`](../1c-vanessa-tests/SKILL.md) · [`1c-tech-solution`](../1c-tech-solution/SKILL.md)
 
 ## Лицензия
 

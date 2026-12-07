@@ -23,15 +23,11 @@ SIGNATURE = "manifest.sig"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 DEFAULT_CHANGES = "Подпись автора и формат пакета."
 UNIT_CHANGES = {
-    "1c-base-link": "Подпись автора; уточнены права (выборки живой базы в takes) и формулировка работы только на чтение.",
-    "1c-config-chat": "Подпись автора; защита .1c-project.json и привязка ONE_YES_CLOUD_TOKEN к URL; токен графа сохраняется в файл 0600 после подтверждения; обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
-    "1c-config-index": "Подпись автора и формат пакета.",
-    "1c-developer": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
-    "1c-engine-local": "Подпись автора; согласованы версия 0.4.2 в SKILL.md, дата перехода лицензии и Licensed Work в LICENSE; шире описаны права и указан компонент 1yes-engine.",
-    "1c-executor-setup": "Подпись автора; защита .1c-project.json, команда init для cloud-mcp в SKILL.md; уточнены адреса вызовов, шире описаны права и указан компонент 1yes-engine.",
-    "1c-query": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
-    "1c-tech-solution": "Подпись автора; единый executor.py с защитой .1c-project.json, обобщены примеры и убраны внутренние упоминания; шире описаны права (включая параллельных субагентов) и указан компонент 1yes-engine.",
-    "1c-vanessa-tests": "Подпись автора; защита .1c-project.json (исключение из git, проверка доверия и token_file); обновлён SKILL.md, шире описаны права и указан компонент 1yes-engine.",
+    "1c-config-chat": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
+    "1c-developer": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
+    "1c-query": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
+    "1c-tech-solution": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
+    "1c-vanessa-tests": "Вложены markdown-инструкции подключения исполнителя и выгрузки (references/); убраны ссылки на снятые установочные навыки.",
 }
 
 
@@ -186,8 +182,8 @@ def finalize(stage, out, participant, release_date):
                 card["versions"] = [{
                     "version": version, "date": release_date.isoformat(),
                     "changes": release_changes(name, version),
-                    "rights_wider": False,
-                }]
+                    "rights_wider": True,
+                }, *reviewed]
             (cards / name).mkdir()
             write_yaml(cards / name / "card.yaml", card)
         if len(versions) != 1:
@@ -197,10 +193,6 @@ def finalize(stage, out, participant, release_date):
 
 
 def release_changes(name, version):
-    if version == "0.4.4":
-        if name in {"1c-config-chat", "1c-executor-setup"}:
-            return "Уточнены обозначения аванса, стартового бонуса и суммы, доступной для запусков."
-        return "Обновление версии пакета. Инструкции и права доступа прежние."
     return UNIT_CHANGES.get(name, DEFAULT_CHANGES)
 
 

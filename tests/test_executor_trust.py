@@ -109,7 +109,7 @@ class ExecutorTrustTests(unittest.TestCase):
 
     def test_packaged_adapters_match(self):
         files = sorted(SKILLS.glob("*/scripts/executor.py"))
-        self.assertEqual(len(files), 6)
+        self.assertEqual(len(files), 5)
         for path in files:
             self.assertEqual(path.read_bytes(), SOURCE.read_bytes(), str(path))
 

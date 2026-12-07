@@ -1,67 +1,86 @@
 v: 1
-id: "1yes/1c-tech-solution"
-title: "Техническое решение 1С"
-summary: "Уточняющие вопросы, техническое решение в вариантах с основаниями из метаданных и кода, самопроверка по коду, подсказки, обходной путь и настройка без доработки – по выгрузке конфигурации человека."
-author: "1yes"
-kind: "skill"
+id: 1yes/1c-tech-solution
+title: Техническое решение 1С
+summary: Уточняющие вопросы, техническое решение в вариантах с основаниями из метаданных
+  и кода, самопроверка по коду, подсказки, обходной путь и настройка без доработки
+  – по выгрузке конфигурации человека.
+author: 1yes
+kind: skill
 distribution:
-  code: "open"
-  obtain: "free"
+  code: open
+  obtain: free
   execution:
-    - "avatar"
+  - avatar
   pay:
-    - "none"
+  - none
 license:
-  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  unit: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
   change:
-    date: "2029-11-27"
-    license: "Apache-2.0"
+    date: '2029-11-27'
+    license: Apache-2.0
   components:
-    - name: "1yes-engine"
-      license: "BUSL-1.1"
-      note: "необязателен; https://github.com/norouting/1yes-engine"
+  - name: 1yes-engine
+    license: BUSL-1.1
+    note: необязателен; https://github.com/norouting/1yes-engine
 rights:
   takes:
-    - "текст требования и вложения человека"
-    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
+  - текст требования и вложения человека
+  - выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека
   calls:
-    - "удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или cloud-mcp в .1c-project.json)"
+  - удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или
+    cloud-mcp в .1c-project.json)
+  - https://github.com/norouting/1yes-engine (скачивание локального бинарника engine
+    и SHA256SUMS — только при явном выборе локальной установки пользователем)
+  - шлюз живой базы 1С (только на чтение, если подключён пользователем)
   models: []
-  keeps: "папку задачи в рабочей папке пользователя, пока он её не удалит, и реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый исполнитель может кэшировать факты объекта."
+  keeps: .1c-project.json без секретов (добавляется в .git/info/exclude); папку задачи
+    в рабочей папке пользователя, пока он её не удалит, и реестр доверенных манифестов
+    ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый
+    исполнитель может кэшировать факты объекта.
   requires:
-    - "чтение каталога выгрузки"
-    - "запись в рабочую папку"
-    - "запуск python3"
-    - "запуск параллельных субагентов (на этапе самопроверки решения, если субагенты поддерживаются средой)"
-    - "запуск локального engine (local-mcp/local-cli, опционально)"
-    - "отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании remote-mcp/cloud-mcp)"
+  - чтение каталога выгрузки
+  - запись в рабочую папку
+  - запуск python3
+  - запуск параллельных субагентов (на этапе самопроверки решения, если субагенты
+    поддерживаются средой)
+  - запуск локального engine (local-mcp/local-cli, опционально)
+  - отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании
+    remote-mcp/cloud-mcp)
+  - запись .1c-project.json и .git/info/exclude (при подключении исполнителя)
 classes:
   func:
-    - "20810"
-    - "20811"
+  - '20810'
+  - '20811'
   work:
-    - "analyze"
-    - "design"
+  - analyze
+  - design
   sys:
-    - "1c"
+  - 1c
   role:
-    - "2511"
+  - '2511'
 price:
-  currency: "RUB"
-  tax: "included"
+  currency: RUB
+  tax: included
   units:
-    - unit: "once"
-      retail: "0.00"
+  - unit: once
+    retail: '0.00'
 connections: []
-package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-tech-solution-0.4.2.tar.gz"
-  sha256: "sha256:f49b75e1db6c9d53611042740d092a396ec1aa28abd693e0c72d013748d00372"
 jurisdictions:
-  - "RU"
-regulated: "none"
-complaints: "crew@1yes.pro"
+- RU
+regulated: none
+complaints: crew@1yes.pro
 versions:
-  - version: "0.4.2"
-    date: "2026-11-30"
-    changes: "обновление руководств и пакета навыка"
-    rights_wider: false
+- version: 0.4.7
+  date: '2026-12-03'
+  changes: Проверка доверия .1c-project.json охватывает выбор каталогов, профиля и
+    состояния локального исполнителя (единый executor.py с 0.4.6).
+  rights_wider: false
+- version: 0.4.3
+  date: '2026-12-01'
+  changes: Подпись автора; единый executor.py с защитой .1c-project.json, обобщены
+    примеры и убраны внутренние упоминания; шире описаны права (включая параллельных
+    субагентов) и указан компонент 1yes-engine.
+  rights_wider: false
+package:
+  url: https://github.com/norouting/1c-skills/releases/download/v0.4.7/1c-tech-solution-0.4.7.tar.gz
+  sha256: sha256:1bae8fa63a69059940f6c3a97be796503c372cfc1d29c44293d91a7459599353

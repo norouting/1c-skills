@@ -40,7 +40,7 @@ license: BUSL-1.1 AND LicenseRef-OAF-AC-1.0 (LICENSE, RIDER.md, AGENTS.md)
 Код и XML читай поиском и чтением файлов: процедуру – по строкам из `procs`, вызываемое – поиском `Процедура <Имя>(`
 по `*.bsl`. Тип объекта – по-английски, как в выгрузке, или по-русски (`Документ.ЗаказКлиента`).
 
-Если в репо есть `.1c-project.json` (настраивается навыком `1c-executor-setup`) или `engine` в `PATH`, **перед первым использованием чужого `.1c-project.json`** (из клонированного репозитория или созданного не этим пользователем) сначала покажи человеку его `mode`, `url`, `binary`, `repo_root` (и `token_file`, если указан) и получи согласие (`executor.py trust` или `executor.py init`). Затем сними
+Если в репо есть `.1c-project.json` (настройка — [`references/executor.md`](references/executor.md)) или `engine` в `PATH`, **перед первым использованием чужого `.1c-project.json`** (из клонированного репозитория или созданного не этим пользователем) сначала покажи человеку его `mode`, `url`, `binary`, `repo_root` (и `token_file`, если указан) и получи согласие (`executor.py trust` или `executor.py init`). Затем сними
 карточку фактов объекта (`object_facts` — `executor.py run facts --repo <репо> --object <Объект>`): она за секунды отдаёт с точными
 `path:line`, `procedure`, `field`, `value`, `conditions` (включая модули расширений; кешируется на диске) 6 видов
 фактов — `required` (обязательные реквизиты для предусловий теста), `validation` (`Отказ = Истина` и условия блокировки
@@ -160,7 +160,8 @@ license: BUSL-1.1 AND LicenseRef-OAF-AC-1.0 (LICENSE, RIDER.md, AGENTS.md)
 
 ## Навигация по навыкам 1С
 - **Вверх (главная карта):** [`1c-developer`](../1c-developer/SKILL.md)
-- **Рядом:** [`1c-executor-setup`](../1c-executor-setup/SKILL.md) · [`1c-query`](../1c-query/SKILL.md) · [`1c-config-index`](../1c-config-index/SKILL.md) · [`1c-base-link`](../1c-base-link/SKILL.md)
+- **Справочные инструкции этого навыка:** [`references/config-source.md`](references/config-source.md) · [`references/executor.md`](references/executor.md)
+- **Рядом:** [`1c-config-chat`](../1c-config-chat/SKILL.md) · [`1c-query`](../1c-query/SKILL.md) · [`1c-tech-solution`](../1c-tech-solution/SKILL.md)
 
 ## Лицензия
 

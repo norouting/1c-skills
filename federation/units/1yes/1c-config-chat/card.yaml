@@ -1,72 +1,94 @@
 v: 1
-id: "1yes/1c-config-chat"
-title: "Чат с конфигурацией 1С"
-summary: "Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или git-репо, опциональная индексация графа конфигурации, опциональный облачный или локальный исполнитель и опциональный шлюз к живой базе 1С."
-author: "1yes"
-kind: "skill"
+id: 1yes/1c-config-chat
+title: Чат с конфигурацией 1С
+summary: 'Интерактивная сборка и ведение чата по конфигурации 1С: выбор выгрузки или
+  git-репо, опциональная индексация графа конфигурации, опциональный облачный или
+  локальный исполнитель и опциональный шлюз к живой базе 1С.'
+author: 1yes
+kind: skill
 distribution:
-  code: "open"
-  obtain: "free"
+  code: open
+  obtain: free
   execution:
-    - "avatar"
+  - avatar
   pay:
-    - "none"
+  - none
 license:
-  unit: "BUSL-1.1 AND LicenseRef-OAF-AC-1.0"
+  unit: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
   change:
-    date: "2029-11-27"
-    license: "Apache-2.0"
+    date: '2029-11-27'
+    license: Apache-2.0
   components:
-    - name: "1yes-engine"
-      license: "BUSL-1.1"
-      note: "необязателен; https://github.com/norouting/1yes-engine"
+  - name: 1yes-engine
+    license: BUSL-1.1
+    note: необязателен; https://github.com/norouting/1yes-engine
 rights:
   takes:
-    - "выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека"
-    - "вопросы пользователя по конфигурации 1С"
-    - "по выбору пользователя: адрес и ветка Git, токен доступа к приватному Git для облачной индексации"
+  - выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека
+  - вопросы пользователя по конфигурации 1С
+  - 'по выбору пользователя: адрес и ветка Git, токен доступа к приватному Git для
+    облачной индексации'
   calls:
-    - "https://cloud.1yes.pro"
-    - "https://tools.1yes.pro (облачный исполнитель и MCP графа)"
-    - "https://app.1yes.pro (вход в аккаунт 1Yes)"
-    - "адреса облака и инструментов, выбранные пользователем через ONE_YES_CLOUD_URL и ONE_YES_TOOLS_URL"
-    - "git-репозиторий конфигурации, указанный пользователем (GitLab/GitHub/Git)"
-    - "удалённый HTTP MCP-исполнитель или шлюз живой базы 1С (если подключены пользователем)"
+  - https://cloud.1yes.pro
+  - https://tools.1yes.pro (облачный исполнитель и MCP графа)
+  - https://app.1yes.pro (вход в аккаунт 1Yes)
+  - адреса облака и инструментов, выбранные пользователем через ONE_YES_CLOUD_URL
+    и ONE_YES_TOOLS_URL
+  - git-репозиторий конфигурации, указанный пользователем (GitLab/GitHub/Git)
+  - удалённый HTTP MCP-исполнитель или шлюз живой базы 1С (если подключены пользователем)
+  - https://github.com/norouting/1yes-engine (скачивание локального бинарника engine
+    и SHA256SUMS — только при явном выборе локальной установки пользователем)
   models: []
-  keeps: "локальный клон выгрузки; .1c-project.json без секретов (добавляется в .git/info/exclude); реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600); токен входа в Облако 1Yes вместе с user_id и email в ~/.config/1yes/cloud-token.json (0600, либо по пути из ONE_YES_CLOUD_TOKEN_FILE); выпущенный MCP-токен графа в ~/.config/1yes/graph-tokens/<id>.json (0600). По запросу пользователя облако хранит построенный граф, выпущенный токен графа и параметры подключения источника, включая переданный для приватного Git токен. Срок хранения зависит от удаления пользователем."
+  keeps: локальный клон выгрузки; .1c-project.json без секретов (добавляется в .git/info/exclude);
+    реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600); токен
+    входа в Облако 1Yes вместе с user_id и email в ~/.config/1yes/cloud-token.json
+    (0600, либо по пути из ONE_YES_CLOUD_TOKEN_FILE); выпущенный MCP-токен графа в
+    ~/.config/1yes/graph-tokens/<id>.json (0600). По запросу пользователя облако хранит
+    построенный граф, выпущенный токен графа и параметры подключения источника, включая
+    переданный для приватного Git токен. Срок хранения зависит от удаления пользователем.
   requires:
-    - "чтение каталога выгрузки"
-    - "запуск python3"
-    - "запуск локального engine (local-mcp/local-cli, опционально)"
-    - "отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании remote-mcp/cloud-mcp)"
+  - чтение каталога выгрузки
+  - запуск python3
+  - запуск локального engine (local-mcp/local-cli, опционально)
+  - отправка файлов --code-file/--feature-file удалённому исполнителю (при использовании
+    remote-mcp/cloud-mcp)
+  - запись .1c-project.json и .git/info/exclude (при подключении исполнителя)
 classes:
   func:
-    - "20810"
-    - "20812"
+  - '20810'
+  - '20812'
   work:
-    - "analyze"
-    - "develop"
+  - analyze
+  - develop
   sys:
-    - "1c"
+  - 1c
   role:
-    - "2511"
-    - "2512"
+  - '2511'
+  - '2512'
 price:
-  currency: "RUB"
-  tax: "included"
+  currency: RUB
+  tax: included
   units:
-    - unit: "once"
-      retail: "0.00"
+  - unit: once
+    retail: '0.00'
 connections: []
-package:
-  url: "https://github.com/norouting/1c-skills/releases/download/v0.4.2/1c-config-chat-0.4.2.tar.gz"
-  sha256: "sha256:a50d767e3cf632a95f6faaafb2656f1b3637c3834086d9346fa5bd4a65fcf4d4"
 jurisdictions:
-  - "RU"
-regulated: "none"
-complaints: "crew@1yes.pro"
+- RU
+regulated: none
+complaints: crew@1yes.pro
 versions:
-  - version: "0.4.2"
-    date: "2026-11-30"
-    changes: "обновление руководств и пакета навыка"
-    rights_wider: false
+- version: 0.4.6
+  date: '2026-12-03'
+  changes: Уточнены формулировки об авансе. Проверка доверия охватывает выбор каталогов
+    и профиля локального исполнителя. Токен облака привязан к адресу выдачи, сохранение
+    секретов атомарное.
+  rights_wider: false
+- version: 0.4.3
+  date: '2026-12-01'
+  changes: Подпись автора; защита .1c-project.json и привязка ONE_YES_CLOUD_TOKEN
+    к URL; токен графа сохраняется в файл 0600 после подтверждения; обновлён SKILL.md,
+    шире описаны права и указан компонент 1yes-engine.
+  rights_wider: false
+package:
+  url: https://github.com/norouting/1c-skills/releases/download/v0.4.6/1c-config-chat-0.4.6.tar.gz
+  sha256: sha256:7a6c6e1b54432e0ed8a99c0bbde409bab5997995abd57acd5a6badc28764f36c
