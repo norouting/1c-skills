@@ -32,7 +32,7 @@ TMP="$(mktemp -d)"
 
 curl -fsSL "$BASE/$ASSET" -o "$TMP/$ASSET"
 curl -fsSL "$BASE/SHA256SUMS" -o "$TMP/SHA256SUMS"
-(cd "$TMP" && shasum -a 256 -c SHA256SUMS --ignore-missing)
+(cd "$TMP" && if command -v sha256sum >/dev/null 2>&1; then sha256sum -c SHA256SUMS --ignore-missing; else shasum -a 256 -c SHA256SUMS --ignore-missing; fi)
 
 mkdir -p ~/.local/bin
 install -m 755 "$TMP/$ASSET" ~/.local/bin/engine
@@ -45,11 +45,20 @@ rm -rf "$TMP"
 
 ```powershell
 $base = "https://github.com/norouting/1yes-engine/releases/latest/download"
-$dir  = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
-Invoke-WebRequest "$base/engine-windows.exe" -OutFile (Join-Path $dir "engine.exe")
-Invoke-WebRequest "$base/SHA256SUMS" -OutFile (Join-Path $env:TEMP "SHA256SUMS")
-Get-FileHash (Join-Path $dir "engine.exe") -Algorithm SHA256
-Get-Content (Join-Path $env:TEMP "SHA256SUMS")
+$tmp  = Join-Path $env:TEMP ("1yes-engine-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+$bin  = Join-Path $tmp "engine-windows.exe"
+$sums = Join-Path $tmp "SHA256SUMS"
+
+Invoke-WebRequest "$base/engine-windows.exe" -OutFile $bin
+Invoke-WebRequest "$base/SHA256SUMS" -OutFile $sums
+$expected = ((Get-Content $sums | Where-Object { $_ -match '\s+engine-windows\.exe$' } | Select-Object -First 1) -split '\s+')[0].ToLower()
+$actual   = (Get-FileHash $bin -Algorithm SHA256).Hash.ToLower()
+if (-not $expected -or $actual -ne $expected) { Remove-Item -Recurse -Force $tmp; throw "SHA-256 mismatch" }
+
+$dir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+Move-Item -Force $bin (Join-Path $dir "engine.exe")
+Remove-Item -Recurse -Force $tmp
 engine version
 ```
 
