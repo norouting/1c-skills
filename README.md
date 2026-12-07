@@ -1,6 +1,6 @@
 # Навыки 1С для агентов
 
-[Мастер подключения](docs/federation/1c/index.md) · [Документация инструментов](docs/index.md) · [Каталог Облака 1Yes](https://cloud.1yes.pro/units) · [Релиз навыков v0.4.3](https://github.com/norouting/1c-skills/releases/tag/v0.4.3)
+[Мастер подключения](docs/federation/1c/index.md) · [Документация инструментов](docs/index.md) · [Каталог Облака 1Yes](https://cloud.1yes.pro/units) · [Релизы навыков](https://github.com/norouting/1c-skills/releases)
 
 Чтобы настроить чат с конфигурацией 1С, скопируйте в ББ сообщение ниже и продолжайте в этом чате.
 

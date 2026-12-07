@@ -29,11 +29,11 @@
 <h1>Мастер подключения инструментов 1С</h1><p>Откройте чат в ББ и отправьте сообщение:</p>
 <blockquote>Настрой мне чат с моей конфигурацией 1С по мастеру https://tools.1yes.pro/federation/1c/</blockquote>
 <p>Продолжайте настройку в том же чате.</p><p>Облачный исполнитель и индексация графа доступны участникам пилота. Проверьте доступ и тариф на https://cloud.1yes.pro/cloud/v1/info перед запуском.</p>
-<p class="lead">Лёгкая инструкция от 1Yes для человека и AI-агента (<code>v0.4.3</code>). Это <strong>не отдельный навык</strong> — устанавливать её не нужно: просто отправь ссылку агенту, он прочитает страницу и подключит только те навыки и инструменты 1С, которые реально нужны для твоей задачи. Версия для агента –
+<p class="lead">Лёгкая инструкция от 1Yes для человека и AI-агента. Это <strong>не отдельный навык</strong> — устанавливать её не нужно: просто отправь ссылку агенту, он прочитает страницу и подключит только те навыки и инструменты 1С, которые реально нужны для твоей задачи. Версия для агента –
 <a href="index.md">index.md</a> (или <a href="../1c.md">1c.md</a>), исполнитель кода 1С –
 <a href="../engine-executor/index.html">1yes/engine-executor</a>.</p>
 
-<p><span class="mark">актуально · v0.4.3</span> Чтобы запустить настройку в любом AI-агенте (1Yes / BB, Claude Code, Codex, Cursor), просто напиши ему:</p>
+<p><span class="mark">актуально</span> Чтобы запустить настройку в любом AI-агенте (1Yes / BB, Claude Code, Codex, Cursor), просто напиши ему:</p>
 <pre>Прочитай https://tools.1yes.pro/federation/1c/ и проведи меня по шагам настройки работы с моей конфигурацией 1С.</pre>
 
 <h2>Настройка работы с конфигурацией 1С (4 шага)</h2>
@@ -61,7 +61,7 @@
 <p>Исполняет код 1С <strong>без запуска платформы 1С и без базы</strong>: снимает карточку фактов объекта (<code>object_facts</code>), прогоняет сценарии форм и проведения (<code>run_scenario</code>), проверяет правки ветки (<code>check_branch</code>) и строит отчёт «до / после».</p>
 <table>
   <tr><th>Вариант</th><th>Как работает</th></tr>
-  <tr><td><strong>В облаке 1Yes (рекомендуем)</strong></td><td>Без установки и нагрузки на компьютер; новым пользователям при входе начисляется <strong>50 ₽</strong> стартового бонуса, тарификация посекундная (ориентир <strong>~0.30–0.50 ₽</strong> за прогон). После каждого запуска агент показывает точную стоимость и сумму, доступную для запусков. Живой MCP: <code>https://cloud.1yes.pro/cloud/v1/mcp/1yes/engine-executor</code>, описание и контракт: <a href="../engine-executor/index.html">1yes/engine-executor</a>.</td></tr>
+  <tr><td><strong>В облаке 1Yes (рекомендуем)</strong></td><td>Без установки и нагрузки на компьютер; новым пользователям при входе начисляется <strong>50 ₽</strong> стартового бонуса, тарификация посекундная (ориентир <strong>~0.30–0.50 ₽</strong> за прогон). После каждого запуска агент показывает точную стоимость и сумму, доступную для запусков. Живой MCP: <code>https://tools.1yes.pro/federation/engine-executor/mcp</code>, описание и контракт: <a href="../engine-executor/index.html">1yes/engine-executor</a>.</td></tr>
   <tr><td><strong>Локально на компьютере</strong></td><td>Установка подписанного бинарника <code>engine</code> (macOS universal notarized, Linux, Windows) из <a href="https://github.com/norouting/1yes-engine/releases/latest">norouting/1yes-engine</a> со сверкой <code>SHA256SUMS</code> и настройка <code>.1c-project.json</code> по инструкции <code>references/executor.md</code> внутри навыка (или <a href="https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md">1yes-engine/SKILL.md</a>).</td></tr>
   <tr><td><strong>Пока без исполнителя</strong></td><td>Работа только по исходникам конфигурации.</td></tr>
 </table>
@@ -87,8 +87,8 @@
 <h2>Как поставить нужный навык (со сверкой SHA-256)</h2>
 <ol>
   <li>Открыть страницу нужной единицы из таблицы (<code>/federation/&lt;unit&gt;/</code>, для агента с <code>Accept: text/markdown</code>) — там сразу указаны URL архива, точный <code>SHA-256</code> и права (те же значения в <code>registry/units/1yes/&lt;unit&gt;/card.yaml</code>).</li>
-  <li>Скачать архив <code>&lt;unit&gt;-0.4.3.tar.gz</code>, сверить <code>shasum -a 256</code> и распаковать в каталог навыков агента (<code>~/.claude/skills/</code> или <code>~/.codex/skills/</code>):
-    <pre>tar -xzf &lt;unit&gt;-0.4.3.tar.gz -C ~/.claude/skills/</pre>
+  <li>Скачать архив по <code>package.url</code> из карточки, сверить <code>shasum -a 256</code> с <code>package.sha256</code> и распаковать в каталог навыков агента (<code>~/.1yes-bb/skills/</code>, <code>~/.claude/skills/</code> или <code>~/.codex/skills/</code>):
+    <pre>tar -xzf &lt;unit&gt;-&lt;version&gt;.tar.gz -C ~/.1yes-bb/skills/</pre>
   </li>
   <li>Для облачного исполнителя и индексации графа войти в Облако 1Yes через <code>1yes/1c-config-chat</code>:
     <pre>python3 ~/.claude/skills/1c-config-chat/scripts/cloud_client.py login --name "Чат 1С"
