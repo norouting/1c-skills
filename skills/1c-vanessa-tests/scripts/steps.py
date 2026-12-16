@@ -7,8 +7,8 @@
 
 python3 steps.py find                       основные шаги теста документа – начни с них
 python3 steps.py find "контекстное меню"    поиск по словам действия
-python3 steps.py check <файл.feature>       строки, которых нет в библиотеке (с похожими), строение файла и что
-                                            тесту нужно на стенде сверх самой Vanessa Automation
+python3 steps.py check <файл.feature>       структура и шаги, проверка имён после подбора по реквизитам,
+                                            дополнительные требования к стенду
 
 Библиотека – va_steps.json рядом со скриптом: шаги Vanessa Automation (BSD 3-Clause, см. NOTICE.md навыка) – как
 шаг пишется, что делает, раздел и выпуск, в котором шага ещё нет. Шаг, которого нет в библиотеке, у тестировщика
@@ -237,12 +237,16 @@ def find(query: str) -> str:
 
 
 def check(path: Path) -> int:
-    errors, used = scan(path.read_text(encoding="utf-8-sig"))
+    from va_identity import identity_errors
+
+    text = path.read_text(encoding="utf-8-sig")
+    errors, used = scan(text)
+    errors.extend(identity_errors(text))
     if errors:
         print("Файл не готов – исправь:")
         print("\n".join(f"- {e}" for e in errors))
     else:
-        print("Все строки шагов есть в библиотеке Vanessa Automation, строение файла верное.")
+        print("Статическая проверка пройдена. Для проверки на данных нужен прогон в Vanessa Automation.")
     stand: dict[str, str] = {}
     for step in used:
         need = needs(step)
