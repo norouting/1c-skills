@@ -1,0 +1,19 @@
+v: 1
+id: 1yes/1c-vendor-update
+version: 0.5.0
+author: 1yes
+connections: []
+files:
+  AGENTS.md: sha256:7a68b164cbdea5e2bad684c0278bedff29d56613eced5b773945a11f8c9397de
+  LICENSE: sha256:11133341d5f6e0eab5174e3af4fb681324adce0b4f694b996d720d79d4f2c0d5
+  NOTICE: sha256:f485c007c2eed77916a0ff601876cafa13893cd74bcaef4aa51b3d6c5f564981
+  RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
+  SKILL.md: sha256:845f6acf09e3a37df9002fabca450fe66fad80104e87391f3b06be97dd50942d
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor-report.md: sha256:6439a2a289fd1929010d47a223aaebc8c47acad6999351d750357e6cff96295b
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/snapshots.md: sha256:8ff7cea83d19f82e383a19005fcaadfb7d60a59ad5d43ab4feedd45b0bb14d26
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/check.py: sha256:427139a4f4e681497cf932fdc7cb693f1d41af93fab8df2f7e938f723f91715f
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f
+  scripts/update_diff.py: sha256:798d652c999d14e0170d16f9b835fc8bb7d58d2ef9286f1534b4ef1d41aaddb6

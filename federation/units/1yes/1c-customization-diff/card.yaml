@@ -1,0 +1,85 @@
+v: 1
+id: 1yes/1c-customization-diff
+title: Доработки конфигурации 1С относительно типовой
+summary: Сравнивает конфигурацию с чистой поставкой того же релиза и объясняет смысл
+  доработок. Готовит зоны проверки для аналитика и оценивает влияние следующего релиза.
+author: 1yes
+kind: skill
+distribution:
+  code: open
+  obtain: free
+  execution:
+  - avatar
+  pay:
+  - none
+license:
+  unit: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
+  change:
+    date: '2029-12-18'
+    license: Apache-2.0
+  components:
+  - name: 1yes-engine
+    license: BUSL-1.1
+    note: необязателен; https://github.com/norouting/1yes-engine
+rights:
+  takes:
+  - выгрузка конфигурации 1С в файлы (формат конфигуратора) на диске человека
+  - чистые версии поставщика или ревизии локального репозитория
+  calls:
+  - удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или
+    cloud-mcp в .1c-project.json)
+  - https://tools.1yes.pro/federation/engine-executor/mcp (облачный MCP-исполнитель
+    — только при выборе cloud-mcp)
+  - https://github.com/norouting/1yes-engine (бинарник engine и SHA256SUMS — только
+    при явном выборе локальной установки пользователем)
+  - GitHub Releases CDN (скачивание бинарника engine — только при явном выборе локальной
+    установки пользователем)
+  - https://cloud.1yes.pro (зеркало архива бинарника engine с проверкой SHA256SUMS
+    при локальной установке)
+  models: []
+  keeps: инвентарь различий, карту доработок и отчёт исполнителя B→C в рабочей папке
+    человека, .1c-project.json без секретов (добавляется в .git/info/exclude) и реестр
+    доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании
+    executor.py); для cloud-mcp адаптер читает без записи уже сохранённый токен ~/.config/1yes/cloud-token.json
+    или активную сессию ~/.config/1yes/bb-session.json. При явном выборе локальной
+    установки сохраняется бинарник engine в ~/.local/bin/engine (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe
+    на Windows).
+  requires:
+  - чтение выгрузок
+  - запись отчёта
+  - Python 3.9+
+  - git для сравнения ревизий
+  - запуск локального engine (local-mcp/local-cli, опционально)
+  - отправка изменённых файлов и параметров сценария удалённому исполнителю (при использовании
+    remote-mcp/cloud-mcp)
+  - запись .1c-project.json и .git/info/exclude (при подключении исполнителя)
+  - скачивание бинарника engine (только при явном выборе локальной установки пользователем)
+classes:
+  func:
+  - '20810'
+  - '20812'
+  work:
+  - analyze
+  sys:
+  - 1c
+  role:
+  - '2511'
+  - '2512'
+price:
+  currency: RUB
+  tax: included
+  units:
+  - unit: once
+    retail: '0.00'
+connections: []
+jurisdictions:
+- RU
+regulated: none
+complaints: crew@1yes.pro
+versions:
+- version: 0.5.0
+  date: '2026-12-18'
+  changes: 'Первая публикация навыка в каталоге федерации: инвентарь доработок конфигурации
+    относительно типовой, оценка влияния нового релиза поставщика и отчёт исполнителя
+    B→C.'
+  rights_wider: false

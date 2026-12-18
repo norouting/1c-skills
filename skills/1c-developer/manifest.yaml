@@ -1,14 +1,17 @@
 v: 1
 id: 1yes/1c-developer
-version: 0.4.2
+version: 0.5.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:62d7e8247307ad9d14f3ea1530765337946d76afda3432858f78d73358cfb919
-  LICENSE: sha256:9af0383c044d2bed7c5019d7e704d6d9c33ae8855b5e8b604028c2bc96d8d7f0
-  NOTICE: sha256:603fefc9fa8ff2ec601992da1e3180be76573cdf2079dd9464968c78787b2cb2
+  LICENSE: sha256:0e2ae3ba326d06f52f7479d445764175cfc93bdc844fba16331da6da6db4a255
+  NOTICE: sha256:c094fe8aaa4e5df547227dd3b77cd767a5f902e4befcdec66c908af6b5279650
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
-  SKILL.md: sha256:91ce4aa0771f213cd4dc05a73cd0d5117b69d73194d46e179685c4654afe3c1c
-  scripts/cfg.py: sha256:34eebceffd418c6e7bc5b3771559e76b9b8252d80b251b031dd04b75d61de67e
-  scripts/check.py: sha256:a7c01d60667c585ed39daa6935df8af91ed69c6c509e425a84e8ec43490ce48b
-  scripts/executor.py: sha256:5eb011e75bb7746349daa417d642d894b053d25eb5fc94f922759d43ee2e2258
+  SKILL.md: sha256:8ae622e2dc31d25f17e17f491ababe1350f5eb9f6fbd559abfc5d9a7f989f5d0
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/live-base.md: sha256:e00a49b4c066a7f1af55766914ed21ccbb2a5ee56ef4ae675fc0a0cf67a5cb73
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/check.py: sha256:427139a4f4e681497cf932fdc7cb693f1d41af93fab8df2f7e938f723f91715f
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f

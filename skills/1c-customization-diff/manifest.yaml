@@ -1,0 +1,18 @@
+v: 1
+id: 1yes/1c-customization-diff
+version: 0.5.0
+author: 1yes
+connections: []
+files:
+  AGENTS.md: sha256:e73d19814ae76f378998154bd22c7181dd5b5c60515a5b51fe52018c9c2f7538
+  LICENSE: sha256:211681cf4e6245f19e704c02af70e81603295b453cc2ae27fdcb3db2301d9185
+  NOTICE: sha256:b9a9c80c5df13e8d1708ba388a805cd876cc4e19e22aa96650c97d36d71fd1c7
+  RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
+  SKILL.md: sha256:997c48e7bf36bbdbb78fc757c49b15f5e2dadcf31d3cc36344e6feb43501260b
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor-report.md: sha256:6439a2a289fd1929010d47a223aaebc8c47acad6999351d750357e6cff96295b
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/snapshots.md: sha256:8ff7cea83d19f82e383a19005fcaadfb7d60a59ad5d43ab4feedd45b0bb14d26
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f
+  scripts/update_diff.py: sha256:798d652c999d14e0170d16f9b835fc8bb7d58d2ef9286f1534b4ef1d41aaddb6

@@ -1,7 +1,7 @@
-# Перенесено в инструкцию внутри навыков 1С
+# Перенесено: Подключение исполнителя кода 1С (.1c-project.json)
 
-`1yes/1c-executor-setup` больше не публикуется как отдельный навык в каталоге федерации: подключение исполнителя не является отдельной единицей ценности.
+`1yes/1c-executor-setup` снят с публикации как отдельный навык каталога федерации.
 
-- **Инструкция для агента (`references/executor.md`):** вложена внутрь каждого ценностного навыка 1С (`1c-config-chat`, `1c-developer`, `1c-query`, `1c-tech-solution`, `1c-vanessa-tests`) вместе со скриптом `scripts/executor.py`. Пример: [`skills/1c-config-chat/references/executor.md`](../../../skills/1c-config-chat/references/executor.md).
-- **Инструкция локального исполнителя `1Yes Engine`:** [`norouting/1yes-engine/skills/1yes-engine/SKILL.md`](https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md)
-- **Мастер подключения 1С:** [`docs/federation/1c/index.md`](../1c/index.md)
+- **Почему:** Настройка подключения исполнителя перенесена в инструкцию внутри основных навыков 1С.
+- **Где находится теперь:** references/executor.md внутри всех 7 навыков 1С (вместе со скриптом scripts/executor.py)
+- **Мастер подключения 1С:** `https://tools.1yes.pro/federation/1c/`

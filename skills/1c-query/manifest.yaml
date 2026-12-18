@@ -1,13 +1,16 @@
 v: 1
 id: 1yes/1c-query
-version: 0.4.2
+version: 0.5.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:e25489171756d48cc5de8ba7c66444419205db8fec627badb74e8b44688ce090
-  LICENSE: sha256:e2f10e158aee8ee23f0634b3f85e9bfd36aa305bf8cf78a68f2b71179f54c1a4
-  NOTICE: sha256:1bd1e1c8c933f8ca5c635ac950a82e419d4e3a23e55d7002aa9dfd4f49b59b97
+  LICENSE: sha256:01f0f3fd2448bcecdc0b431a070caefb92388a8864e43cbaac10427a84081180
+  NOTICE: sha256:3dd4f12a5758068f83cf16c860923929f1ac591417d5b7c42cdcfe2e2a74e05d
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
-  SKILL.md: sha256:b7bc52b624277b423bc454fa7b333b8632466399655ac0b896bffdafc398f540
-  scripts/cfg.py: sha256:34eebceffd418c6e7bc5b3771559e76b9b8252d80b251b031dd04b75d61de67e
-  scripts/executor.py: sha256:5eb011e75bb7746349daa417d642d894b053d25eb5fc94f922759d43ee2e2258
+  SKILL.md: sha256:44fc7a2fd1907d931e67700255923d83b1976207c1dda4dfaba74b2a6349a72c
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/live-base.md: sha256:e00a49b4c066a7f1af55766914ed21ccbb2a5ee56ef4ae675fc0a0cf67a5cb73
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f

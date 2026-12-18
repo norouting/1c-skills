@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 # SPDX-FileCopyrightText: 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
 # Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
-# Change Date: 2029-11-27. Change License: Apache-2.0.
+# Change Date: 2029-12-18. Change License: Apache-2.0.
 # OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
 """Шаги библиотеки Vanessa Automation: поиск формулировок и проверка файла .feature.
 
@@ -153,7 +153,9 @@ def scan(text: str) -> tuple[list[str], list[dict[str, str]]]:
     lines = text.splitlines()
     if not any(line.strip().lower().replace(" ", "").startswith("#language:ru") for line in lines[:5]):
         errors.append("В начале файла нет строки «#language: ru».")
-    in_text, section, scenarios, steps = False, "", 0, 0
+    in_text, section = False, ""
+    scenario_steps = {}
+    scenario_line = None
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
         if line.startswith('"""'):
@@ -167,7 +169,9 @@ def scan(text: str) -> tuple[list[str], list[dict[str, str]]]:
         header = next((h for h in HEADERS if low.startswith(h)), "")
         if header:
             section = header
-            scenarios += header in ("сценарий:", "структура сценария:")
+            scenario_line = number if header in ("сценарий:", "структура сценария:") else None
+            if scenario_line is not None:
+                scenario_steps[number] = 0
             continue
         if section in ("", "функционал:", "функциональность:", "функция:", "свойство:", "переменные:", "примеры:"):
             continue
@@ -175,7 +179,8 @@ def scan(text: str) -> tuple[list[str], list[dict[str, str]]]:
             errors.append(f"Строка {number} «{line}» – не шаг: шаг начинается с «И», «Когда», «Тогда», «Дано», "
                           "«Если»; пояснение пиши комментарием (#).")
             continue
-        steps += 1
+        if scenario_line is not None:
+            scenario_steps[scenario_line] += 1
         form = shape(line)
         follows = next((x.strip() for x in lines[number:] if x.strip()), "")
         step = known.get(form) or (known.get(f"{form}§") if follows.startswith('"""') else None)
@@ -188,10 +193,11 @@ def scan(text: str) -> tuple[list[str], list[dict[str, str]]]:
         errors.append(f"Строка {number} «{line}» – такого шага в библиотеке Vanessa Automation нет{hint}.")
     if in_text:
         errors.append('Многострочный текст («"""») не закрыт.')
-    if not scenarios:
+    if not scenario_steps:
         errors.append("В файле нет ни одного блока «Сценарий:».")
-    elif not steps:
-        errors.append("В сценариях нет шагов.")
+    for number, count in scenario_steps.items():
+        if count == 0:
+            errors.append(f"Строка {number} «{lines[number-1].strip()}» – в сценарии нет шагов.")
     return errors, used
 
 

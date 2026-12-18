@@ -1,0 +1,87 @@
+v: 1
+id: 1yes/1c-vendor-update
+title: Обновление доработанной конфигурации 1С
+summary: Переносит клиентские изменения на новый релиз в изолированной копии. Сверяет
+  исходные и полученные доработки, решения по конфликтам и результат приёмки.
+author: 1yes
+kind: skill
+distribution:
+  code: open
+  obtain: free
+  execution:
+  - avatar
+  pay:
+  - none
+license:
+  unit: BUSL-1.1 AND LicenseRef-OAF-AC-1.0
+  change:
+    date: '2029-12-18'
+    license: Apache-2.0
+  components:
+  - name: 1yes-engine
+    license: BUSL-1.1
+    note: необязателен; https://github.com/norouting/1yes-engine
+rights:
+  takes:
+  - прежняя типовая, клиентская и новая типовая конфигурации
+  - тестовая копия для запуска 1С
+  calls:
+  - удалённый HTTP MCP-исполнитель (только если пользователь настроил remote-mcp или
+    cloud-mcp в .1c-project.json)
+  - https://tools.1yes.pro/federation/engine-executor/mcp (облачный MCP-исполнитель
+    — только при выборе cloud-mcp)
+  - https://github.com/norouting/1yes-engine (бинарник engine и SHA256SUMS — только
+    при явном выборе локальной установки пользователем)
+  - GitHub Releases CDN (скачивание бинарника engine — только при явном выборе локальной
+    установки пользователем)
+  - https://cloud.1yes.pro (зеркало архива бинарника engine с проверкой SHA256SUMS
+    при локальной установке)
+  models: []
+  keeps: ветку/копию кандидата обновления в рабочей папке человека, решения по конфликтам,
+    .1c-project.json без секретов (добавляется в .git/info/exclude), реестр доверенных
+    манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py)
+    и отчёт исполнителя C→R; для cloud-mcp адаптер читает без записи уже сохранённый
+    токен ~/.config/1yes/cloud-token.json или активную сессию ~/.config/1yes/bb-session.json.
+    При явном выборе локальной установки сохраняется бинарник engine в ~/.local/bin/engine
+    (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe на Windows).
+  requires:
+  - чтение исходников
+  - запись в изолированную копию
+  - Python 3.9+
+  - git для слияния в репозитории
+  - платформа 1С для проверки на данных
+  - запуск локального engine (local-mcp/local-cli, опционально)
+  - отправка изменённых файлов и параметров сценария удалённому исполнителю (при использовании
+    remote-mcp/cloud-mcp)
+  - запись .1c-project.json и .git/info/exclude (при подключении исполнителя)
+  - скачивание бинарника engine (только при явном выборе локальной установки пользователем)
+classes:
+  func:
+  - '20812'
+  - '20814'
+  work:
+  - develop
+  - test
+  sys:
+  - 1c
+  role:
+  - '2512'
+  - '2514'
+price:
+  currency: RUB
+  tax: included
+  units:
+  - unit: once
+    retail: '0.00'
+connections: []
+jurisdictions:
+- RU
+regulated: none
+complaints: crew@1yes.pro
+versions:
+- version: 0.5.0
+  date: '2026-12-18'
+  changes: 'Первая публикация навыка в каталоге федерации: пошаговый перенос доработок
+    на новый релиз поставщика в отдельной копии, двусторонняя сверка слияния, контроль
+    ролей и отчёт исполнителя C→R.'
+  rights_wider: false

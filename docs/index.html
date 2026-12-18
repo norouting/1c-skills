@@ -3,53 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1Yes – инструменты, шлюзы и навыки 1С</title>
-<link rel="alternate" type="text/markdown" href="index.md" title="Версия для агента (Markdown)">
+<title>1Yes – простой старт и инструменты</title>
+<link rel="alternate" type="text/markdown" href="/index.md" title="Версия для агента (Markdown)">
 <style>
   body { margin: 0; background: #fff; color: #262d30; font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 28px; margin: 0 0 4px; }
-  h2 { font-size: 20px; margin: 36px 0 8px; }
-  .lead { color: #4b5559; margin: 0 0 20px; }
-  .mark { display: inline-block; background: #abee5e; color: #262d30; border-radius: 6px; padding: 1px 8px; font-size: 14px; }
-  .nav { font-size: 14px; color: #4b5559; margin: 0 0 18px; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 34px 0 8px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  .lead { color: #4b5559; margin: 0 0 20px; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0 28px; }
+  .card { border: 1px solid #e3e7e8; border-radius: 12px; padding: 18px 20px; background: #fafbfb; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0 0 12px; color: #4b5559; font-size: 15px; }
+  .badge { display: inline-block; background: #abee5e; color: #262d30; border-radius: 6px; padding: 1px 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .mark { display: inline-block; background: #abee5e; color: #262d30; border-radius: 6px; padding: 1px 8px; font-size: 14px; font-weight: 600; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #e3e7e8; padding: 7px 10px 7px 0; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #e3e7e8; padding: 8px 10px 8px 0; }
   th { color: #4b5559; font-weight: 600; }
   code, pre { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #f3f5f5; border-radius: 4px; }
   code { padding: 1px 4px; }
   pre { padding: 12px 14px; overflow-x: auto; }
-  a { color: #262d30; }
-  ul li, ol li { margin: 5px 0; }
+  a { color: #164e63; font-weight: 500; }
+  ol li, ul li { margin: 6px 0; }
 </style>
 </head>
 <body>
 <main>
-<h1>Инструменты и навыки 1Yes</h1>
-<p class="lead">Официальные инструкции, шлюзы и навыки 1Yes для работы AI-агентов с 1С и Открытой федерацией аватаров (<code>v0.4.2</code>).</p>
+<p style="font-size:14px;color:#4b5559;margin:0 0 18px"><a href="/federation/1c/">Мастер 1С →</a></p>
+<h1>С чего начать в 1Yes</h1>
+<p class="lead">Ничего сложного настраивать вручную не нужно — выберите свой сценарий, а дальше всё подскажет приложение или AI-агент.</p>
 
-<h2>Быстрый старт для 1С</h2>
-<p><span class="mark">начать здесь</span> <a href="federation/1c/index.html"><strong>Мастер подключения инструментов 1С</strong></a> (<a href="federation/1c/index.md">Markdown для агента</a>) – лёгкая пошаговая инструкция (не отдельный навык): отдай ссылку агенту, и он настроит конфигурацию, граф, исполнитель и нужные навыки.</p>
+<div class="grid">
+  <div class="card">
+    <span class="badge">Для всех</span>
+    <h3>1. AI-агенты по подписке 1Yes</h3>
+    <p>Работайте с Claude, Codex, Gemini и Grok без VPN, в приложении 1Yes на компьютере и с телефона через облачный сервер.</p>
+    <p><a href="https://app.1yes.pro">Открыть 1Yes</a> · <a href="https://cloud.1yes.pro/workplace">Облачный сервер</a></p>
+  </div>
+  <div class="card">
+    <span class="badge">Для 1С · 1 минута</span>
+    <h3>2. Настроить помощника для 1С</h3>
+    <p>Чат по вашей базе 1С, доработки кода, запросы СКД, тесты, обновления и формы. Откройте чат или отправьте ссылку агенту.</p>
+    <p><a href="/federation/1c/">Открыть мастер подключения 1С →</a></p>
+  </div>
+  <div class="card">
+    <span class="badge">Облако или локально</span>
+    <h3>3. Исполнитель кода 1С</h3>
+    <p>Проверяет ваш код 1С и прогоняет сценарии проведения без запуска конфигуратора и базы.</p>
+    <p><a href="/federation/engine-executor/">Подробнее про исполнитель →</a></p>
+  </div>
+  <div class="card">
+    <span class="badge">Для ERP / КА / БП</span>
+    <h3>4. Граф конфигурации 1С</h3>
+    <p>Строит полную карту объектов, связей и движений по регистрам, чтобы агент мгновенно ориентировался в конфигурации.</p>
+    <p><a href="/federation/graph-index/">Подробнее про граф →</a></p>
+  </div>
+</div>
 
-<h2>Облачные шлюзы и сервисы</h2>
-<table>
-  <tr><th>Единица</th><th>Что делает</th><th>Для агента</th></tr>
-  <tr><td><a href="federation/engine-executor/index.html"><code>1yes/engine-executor</code></a></td><td>Исполнитель кода 1С без платформы и без базы (<code>object_facts</code>, <code>run_scenario</code>, посекундная тарификация)</td><td><a href="federation/engine-executor/index.md">Markdown</a> · <a href="federation/engine-executor/openapi.yaml">OpenAPI</a></td></tr>
-  <tr><td><a href="federation/graph-index/index.html"><code>1yes/graph-index</code></a></td><td>Граф конфигурации 1С: фоновая индексация метаданных, связей, регистров, подсистем и прав + MCP графа</td><td><a href="federation/graph-index/index.md">Markdown</a> · <a href="federation/graph-index/openapi.yaml">OpenAPI</a></td></tr>
-</table>
+<h2>Самый простой способ подключить 1С</h2>
+<p><strong>В приложении 1Yes:</strong> откройте «Маркетплейс» → «Работа с 1С» или напишите в чат «Помоги настроить работу с моей конфигурацией 1С» — вход в Облако 1Yes подхватится автоматически.</p>
+<p><strong>Внешним агентам:</strong> отправьте ссылку <code>https://tools.1yes.pro/federation/1c/</code> или выполните в терминале:</p>
+<pre>curl -fsSL https://cloud.1yes.pro/install.sh | sh</pre>
+<p style="color:#4b5559;font-size:14px">Windows PowerShell: <code>irm https://cloud.1yes.pro/install.ps1 | iex</code>. Поставит команду <code>1yes</code>, навыки и проверит готовность через <code>1yes doctor</code>.</p>
 
-<h2>Навыки 1С (конечная ценность)</h2>
-<table>
-  <tr><th>Единица</th><th>Назначение</th><th>Для агента</th></tr>
-  <tr><td><a href="federation/1c-config-chat/index.html"><code>1yes/1c-config-chat</code></a></td><td>Чат с конфигурацией 1С</td><td><a href="federation/1c-config-chat/index.md">Markdown</a></td></tr>
-  <tr><td><a href="federation/1c-developer/index.html"><code>1yes/1c-developer</code></a></td><td>Разработчик 1С</td><td><a href="federation/1c-developer/index.md">Markdown</a></td></tr>
-  <tr><td><a href="federation/1c-tech-solution/index.html"><code>1yes/1c-tech-solution</code></a></td><td>Техническое решение 1С</td><td><a href="federation/1c-tech-solution/index.md">Markdown</a></td></tr>
-  <tr><td><a href="federation/1c-query/index.html"><code>1yes/1c-query</code></a></td><td>Запросы 1С и отчёты СКД</td><td><a href="federation/1c-query/index.md">Markdown</a></td></tr>
-  <tr><td><a href="federation/1c-vanessa-tests/index.html"><code>1yes/1c-vanessa-tests</code></a></td><td>Тесты Vanessa Automation для 1С</td><td><a href="federation/1c-vanessa-tests/index.md">Markdown</a></td></tr>
-</table>
-<p>Инструкции установки локального исполнителя (<a href="https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md">1yes-engine/SKILL.md</a>), подключения проекта, подготовки выгрузки и read-only работы с живой базой вложены в навыки (<code>references/executor.md</code>, <code>references/config-source.md</code>, <code>references/live-base.md</code>) и не выносятся отдельными навыками в каталог.</p>
+<h2>Навыки и сервисы 1С (<code>v0.5.0</code>)</h2>
+<ul>
+  <li><a href="/federation/1c/"><strong>Мастер подключения 1С</strong></a> — пошаговый старт (<a href="/federation/1c/index.md">Markdown для агента</a>)</li>
+  <li><a href="/federation/1c-config-chat/"><code>1yes/1c-config-chat</code></a> — Чат с конфигурацией 1С</li>
+  <li><a href="/federation/1c-developer/"><code>1yes/1c-developer</code></a> — Разработчик 1С</li>
+  <li><a href="/federation/1c-tech-solution/"><code>1yes/1c-tech-solution</code></a> — Техническое решение 1С</li>
+  <li><a href="/federation/1c-query/"><code>1yes/1c-query</code></a> — Запросы 1С и отчёты СКД</li>
+  <li><a href="/federation/1c-vanessa-tests/"><code>1yes/1c-vanessa-tests</code></a> — Тесты Vanessa Automation для 1С</li>
+  <li><a href="/federation/1c-customization-diff/"><code>1yes/1c-customization-diff</code></a> — Доработки конфигурации 1С относительно типовой</li>
+  <li><a href="/federation/1c-vendor-update/"><code>1yes/1c-vendor-update</code></a> — Обновление доработанной конфигурации 1С</li>
+  <li><a href="/federation/engine-executor/"><code>1yes/engine-executor</code></a> — облачный и локальный исполнитель кода 1С</li>
+  <li><a href="/federation/graph-index/"><code>1yes/graph-index</code></a> — облачный граф конфигурации 1С</li>
+</ul>
 
-<p style="margin-top:32px;color:#4b5559"><a href="https://cloud.1yes.pro">Облако 1Yes</a> · <a href="https://1yes.pro">1yes.pro</a> · Поддержка: <code>support@1yes.pro</code> / <a href="mailto:crew@1yes.pro">crew@1yes.pro</a></p>
+<p style="margin-top:32px;color:#4b5559;font-size:14px">Баланс и кошелёк: <a href="https://cloud.1yes.pro/wallet">cloud.1yes.pro/wallet</a> · Сайт: <a href="https://1yes.pro">1yes.pro</a> · Поддержка: <a href="mailto:crew@1yes.pro">crew@1yes.pro</a></p>
 </main>
 </body>
 </html>

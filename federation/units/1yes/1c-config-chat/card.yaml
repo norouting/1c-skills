@@ -42,6 +42,7 @@ rights:
     при явном выборе локальной установки пользователем)
   - GitHub Releases CDN (скачивание бинарника engine — только при явном выборе локальной
     установки пользователем)
+  - https://cloud.1yes.pro (зеркало архива бинарника engine с проверкой SHA256SUMS)
   models: []
   keeps: локальный клон выгрузки; .1c-project.json без секретов (добавляется в .git/info/exclude);
     реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600); токен
@@ -52,7 +53,8 @@ rights:
     переданный для приватного Git токен. Срок хранения зависит от удаления пользователем.
     При явном выборе локальной установки пользователем сохраняется бинарник engine
     в ~/.local/bin/engine (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe на
-    Windows).
+    Windows). Для режима cloud-mcp адаптер без записи читает уже сохранённый токен
+    ~/.config/1yes/cloud-token.json или активную сессию приложения 1Yes в ~/.config/1yes/bb-session.json.
   requires:
   - чтение каталога выгрузки
   - запуск python3

@@ -1,6 +1,7 @@
-# Перенесено в инструкцию внутри навыков 1С
+# Перенесено: Read-only подключение к живой базе 1С
 
-`1yes/1c-base-link` больше не публикуется как отдельный навык в каталоге федерации: правила подключения к живой базе не являются отдельной единицей ценности.
+`1yes/1c-base-link` снят с публикации как отдельный навык каталога федерации.
 
-- **Инструкция для агента (`references/live-base.md`):** вложена внутрь навыков `1c-config-chat`, `1c-developer`, `1c-query`, `1c-tech-solution`. Пример: [`skills/1c-config-chat/references/live-base.md`](../../../skills/1c-config-chat/references/live-base.md).
-- **Мастер подключения 1С:** [`docs/federation/1c/index.md`](../1c/index.md)
+- **Почему:** Правила чтения настроек и данных живой базы 1С перенесены в инструкцию внутри навыков.
+- **Где находится теперь:** references/live-base.md внутри навыков 1c-config-chat, 1c-developer, 1c-query и 1c-tech-solution
+- **Мастер подключения 1С:** `https://tools.1yes.pro/federation/1c/`

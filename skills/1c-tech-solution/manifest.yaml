@@ -1,39 +1,42 @@
 v: 1
 id: 1yes/1c-tech-solution
-version: 0.4.2
+version: 0.5.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:cd01ce22ae02e7ecaf1841bf2b150a5779138a6f01e2983770694c87fe58ea82
-  LICENSE: sha256:25110a004b6cbe989881df1fe4fce9323cf0546ad745669043f9b58be05b0287
-  NOTICE: sha256:cc92247d1fba05b94409a8d688a200ac4c1520ed044ba24bc66157d4bb8c328a
+  LICENSE: sha256:f56c70d781301524ab615e4d2c01af060d3b6a662126d22a293d99de2e59d996
+  NOTICE: sha256:286346cb920460ade468c04950c8ec766c67afd2cf1d5710c83cff22828c9692
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
-  SKILL.md: sha256:3dd39551bfd1a73b292cb5f5f72a5db33a0fadbed26b31d19c0b26ce8a5cf332
+  SKILL.md: sha256:8abb49091268b2ec47914ebc7a93d8015eaf7343410efe18da5cd0ceb1b9014f
   modes/simple/clarify.md: sha256:83cf02d614a9f8c1d411690eb2dad32d7e784f278c1cf12b74a4f64eb7333ca2
   modes/simple/solve.md: sha256:75568ec1c3f54aa4bc1a9f59e9734b05698b5b9c0e8106a647c69912f0e2d4b7
-  scripts/cfg.py: sha256:34eebceffd418c6e7bc5b3771559e76b9b8252d80b251b031dd04b75d61de67e
-  scripts/evidence_markup.py: sha256:5a328d0411e9910e57803d03ecf56599c92aa8896e50d570294bac18d89630d4
-  scripts/executor.py: sha256:f3d48453899cac6d24bd68f62f20e49de8371ccd95a87347d641befaa2fe792d
-  scripts/task.py: sha256:12591a7e4bf27e6e843ac48b4e78fe6c08028c8022f8df10190665e9508616ae
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/live-base.md: sha256:e00a49b4c066a7f1af55766914ed21ccbb2a5ee56ef4ae675fc0a0cf67a5cb73
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/evidence_markup.py: sha256:f7683c27af11a55f1782d9d7b2e047fe5dc47c3e766c77881dde141a6bf55503
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f
+  scripts/task.py: sha256:9ff13f8becbcbb6bb8e12816bd8cdf13bbf6e3e5195361943adcf799cee25128
   selfcheck/fix.md: sha256:642f0ea0eea084ef8bdac1d8ff51b540cb065f275260a9011fd01838cebeec12
   selfcheck/scout.md: sha256:4ada1b843429e05dbc274e978b675bda0c0be87f1da611201b9a47820ec6785c
   stages/1c-clarify-requirement/SKILL.md: sha256:278e758e91e3654594f83ffd7eb4e609764c225fef2fae7087a719e0ecf8ab47
   stages/1c-clarify-requirement/data/ontology.json: sha256:8ae0a885101b862f5e7aa70b0f56b55d88f0b11be256fe9e6078c3ea0c790578
-  stages/1c-clarify-requirement/phases/PHASE1_discovery.md: sha256:178b763ac59b9fe9fa7040ae0b7dcbfdc688f1703e1cf3e0ff364082b667aeae
-  stages/1c-clarify-requirement/phases/PHASE2_prompts.md: sha256:2f344c9ae3b47fd33145cf18584b14bb277c4a816f2fef17fc5707e8bd7eea6f
+  stages/1c-clarify-requirement/phases/PHASE1_discovery.md: sha256:04033a89f2bec87d020c6514c36966d757a5b3fefa2a5e497792bc1c45bc81f4
+  stages/1c-clarify-requirement/phases/PHASE2_prompts.md: sha256:4232885122c3b8296ce09aa961b18517d3e8df4d820d113ef264fa3b64792de7
   stages/1c-clarify-requirement/phases/PHASE2_questions.md: sha256:f31929f586d0d2d25a7f0f9057bbbd5b13b27ad63cc8a47e69a61b161d4f6af3
   stages/1c-clarify-requirement/phases/PHASE3_answers.md: sha256:0556dee239d7dc1485a6e03079610b8553543f405e43d1c36bdc9f7fbda8c67d
-  stages/1c-clarify-requirement/phases/PHASE3_prompts.md: sha256:665b90951a3aa528776f414e078ccd9972a591e3996dff7cdc9d7dacb0ca1199
-  stages/1c-clarify-requirement/scripts/update_context_map.py: sha256:9cc3958c9aa39a436bdc3a6cb2c7c78a191a29e2d9db5702377c4711a7a92e12
-  stages/1c-clarify-requirement/scripts/update_progress.py: sha256:8dd6072a072375657b238d0d75de8586e96bc6735f635c63a6f12c9635c47fbb
-  stages/1c-clarify-requirement/scripts/update_questions.py: sha256:538b31e2c61107a9270fba94771b1ba94c7765bf834579cfb59be80a1e66ee97
+  stages/1c-clarify-requirement/phases/PHASE3_prompts.md: sha256:6e3da229d17f3273e7cb8f19b6680659f106acca04eb966d27c5481444f3b4b6
+  stages/1c-clarify-requirement/scripts/update_context_map.py: sha256:70515831a1c9b6add489bb376d5b51bcb0ade6ae60477ce53a9ef49531f11c66
+  stages/1c-clarify-requirement/scripts/update_progress.py: sha256:0e52773077901d38e9be1f13782cbfc71c899a4ec137b48fd65bf8eef9f01c7d
+  stages/1c-clarify-requirement/scripts/update_questions.py: sha256:8279857d94048d242e277f90455da97ffc770d71171b3197f6237705b43f0ea4
   stages/1c-no-gap-description/SKILL.md: sha256:effc6f8031f98596dd492d59b126f00434f2b58b7b37478425c9a81e8b134c04
-  stages/1c-no-gap-description/scripts/update_result.py: sha256:25c4d735693cd7fdd5f8c4e585f98527a5d114dbd91366a42826c4f96ca0b622
-  stages/1c-solution-hints/SKILL.md: sha256:0830c55d3c552957ef6a89a9513bf0b2d7eb1633e44d15932bfa3e1a1634ea60
-  stages/1c-tech-solution/SKILL.md: sha256:0729d15517291348d6a3ef653a6bc5568c1eb47fab8418a71be7c6826496fe50
-  stages/1c-tech-solution/scripts/update_result.py: sha256:1f672629251995b71dc4c983ec8d67c2d774fe73c6757a0e7ec344cd9dc2da64
-  stages/1c-tech-solution-refine/SKILL.md: sha256:93abc2f8a2c51dfc449f4bfadca7ef1be56bb24d987973db50377c37d2b881f9
-  stages/1c-tech-solution-refine/scripts/embed_comments.py: sha256:6453a6871cf44a4069c15f0b1f6bc896557c705815ce58205b48b3441e52334f
-  stages/1c-tech-solution-refine/scripts/update_result.py: sha256:548441338fc23ff1eb8521b322afa2ac352c727269b8263554c9109d1f1a7ba2
+  stages/1c-no-gap-description/scripts/update_result.py: sha256:70d4a486094b31ea02c941ff103c25bc44a926e20cfc583246608607c19931f6
+  stages/1c-solution-hints/SKILL.md: sha256:8b18c69010a4d3a63073c4f61f5cccacfd7622eb03f4c38e49967d5b3b4343f4
+  stages/1c-tech-solution/SKILL.md: sha256:151bbdbd875b04c0b699f4026dd9e710b90e7f5a1d8f6d3975f7c275e7ed2220
+  stages/1c-tech-solution/scripts/update_result.py: sha256:bbab0b9bc4d728f8b665b5be76c7f71f36d5fae60c4ce02ab343497d6a199634
+  stages/1c-tech-solution-refine/SKILL.md: sha256:b5d1358071a4d31c48619999e10c7b558368c1dd97199386b13cf0ec1df23a83
+  stages/1c-tech-solution-refine/scripts/embed_comments.py: sha256:b12552fd897f8b98d4d3437135e2643f40c5b568dac84c7f2e57cb5ade664910
+  stages/1c-tech-solution-refine/scripts/update_result.py: sha256:b4c99c64d897d5b0693b72682d2916d5fa813d66c167488d895386129ea4995e
   stages/1c-workaround/SKILL.md: sha256:eeb3805c9ff2c526a401d8bf33d500d95d1fef167a25063ac7dbca276c85dd7a
-  stages/1c-workaround/scripts/update_result.py: sha256:156c7cdd608470caed300a85e0c57746e4da23d5269537a0fd006ad2fe6e0d48
+  stages/1c-workaround/scripts/update_result.py: sha256:59cfd243227839bf0e50823bf39e47fae9d0ef78652f5e7749361dfc0da66388

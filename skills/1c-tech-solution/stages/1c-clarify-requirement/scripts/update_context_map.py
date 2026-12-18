@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 # SPDX-FileCopyrightText: 2026 ООО «Старшип.про» (Starship.pro LLC, 1Yes), OGRN 1251600000651
 # Use of this file is governed by the Business Source License 1.1 in the LICENSE file.
-# Change Date: 2029-11-27. Change License: Apache-2.0.
+# Change Date: 2029-12-18. Change License: Apache-2.0.
 # OAF Anti-Circumvention Rider 1.0 (RIDER.md) applies; it is not part of the License.
 """
 Накапливает CONTEXT_MAP.json по бизнес-требованию 1С.
@@ -22,6 +22,7 @@
   extracted_entities                      — replace целиком
   candidate_objects                       — append с дедупом по (name, type), last-write wins
   objects                                 — append с дедупом по (name, type), last-write wins
+  data_samples                            — replace (сводки выборок)
   open_questions_seeds                    — append с дедупом по строке
   calls.by_tool.<tool>                — increment
 
@@ -70,6 +71,7 @@ def _empty_state() -> dict[str, Any]:
         "objects": [],
         "open_questions_seeds": [],
         "coverage_notes": "",
+        "data_samples": [],
         "calls": {
             "total": 0,
             "by_tool": {},
@@ -115,6 +117,17 @@ def _dedup_by_key(items: list[dict[str, Any]], key_fields: tuple[str, ...]) -> l
 def _merge_patch(state: dict[str, Any], patch: dict[str, Any]) -> None:
     if "summary" in patch:
         state["summary"] = patch["summary"]
+    if "data_samples" in patch:
+        samples = patch["data_samples"]
+        fields = ("source", "selection", "result")
+        if not isinstance(samples, list):
+            sys.exit("Ошибка: data_samples должен быть списком сводок")
+        summaries = []
+        for sample in samples:
+            if not isinstance(sample, dict) or not all(isinstance(sample.get(k), str) and sample[k].strip() for k in fields):
+                sys.exit("Ошибка: для сводки нужны source, selection и result")
+            summaries.append({key: sample[key].strip() for key in fields})
+        state["data_samples"] = summaries
     if "coverage_notes" in patch:
         state["coverage_notes"] = patch["coverage_notes"]
     if "config_name" in patch:

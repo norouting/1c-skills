@@ -1,8 +1,7 @@
-# Перенесено в инструкцию исполнителя и навыков 1С
+# Перенесено: Установка локального исполнителя кода 1С
 
-`1yes/1c-engine-local` больше не публикуется как отдельный навык в каталоге федерации: установка бинарника не является отдельной единицей ценности.
+`1yes/1c-engine-local` снят с публикации как отдельный навык каталога федерации.
 
-- **Полная инструкция локального исполнителя `1Yes Engine` (установка с проверкой `SHA256SUMS`, MCP и CLI):** [`norouting/1yes-engine/skills/1yes-engine/SKILL.md`](https://github.com/norouting/1yes-engine/blob/main/skills/1yes-engine/SKILL.md)
-- **Бинарники и `SHA256SUMS`:** [`norouting/1yes-engine/releases/latest`](https://github.com/norouting/1yes-engine/releases/latest)
-- **Инструкция внутри навыков 1С:** `references/executor.md` (вложена в `1c-config-chat`, `1c-developer`, `1c-query`, `1c-tech-solution`, `1c-vanessa-tests`).
-- **Мастер подключения 1С:** [`docs/federation/1c/index.md`](../1c/index.md)
+- **Почему:** Установка локального бинарника перенесена в инструкцию исполнителя и клиентов.
+- **Где находится теперь:** references/executor.md внутри навыков 1С и norouting/1yes-engine (или команда cloud_client.py engine-install / 1yes engine-install)
+- **Мастер подключения 1С:** `https://tools.1yes.pro/federation/1c/`

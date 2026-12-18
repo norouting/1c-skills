@@ -23,11 +23,13 @@ SIGNATURE = "manifest.sig"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 DEFAULT_CHANGES = "Подпись автора и формат пакета."
 UNIT_CHANGES = {
-    "1c-config-chat": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
-    "1c-developer": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
-    "1c-query": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
-    "1c-tech-solution": "Вложены markdown-инструкции подключения исполнителя, выгрузки и живой базы (references/); убраны ссылки на снятые установочные навыки.",
-    "1c-vanessa-tests": "Вложены markdown-инструкции подключения исполнителя и выгрузки (references/); убраны ссылки на снятые установочные навыки.",
+    '1c-config-chat': 'Встроен обновлённый cloud_client.py (автоподхват сессии приложения 1Yes, зеркало архивов и исполнителя в РФ с проверкой SHA-256, корректная работа при HTTP-прокси и SOCKS VPN); единый executor.py с автоподхватом сессии приложения 1Yes и усиленной защитой доверия; обновлён мастер шагов без ссылок на удалённые навыки.',
+    '1c-developer': 'Обновлён единый executor.py (защита доверия .1c-project.json, автоподхват сессии приложения 1Yes и облачного токена, умная работа с HTTP/SOCKS прокси); обновлена инструкция безопасной установки исполнителя.',
+    '1c-tech-solution': 'Обновлён единый executor.py (защита доверия .1c-project.json, автоподхват сессии приложения 1Yes, умная работа с HTTP/SOCKS прокси) и инструкция references/executor.md.',
+    '1c-query': 'Обновлён единый executor.py (защита доверия .1c-project.json, автоподхват сессии приложения 1Yes, умная работа с HTTP/SOCKS прокси) и инструкция references/executor.md.',
+    '1c-vanessa-tests': 'Добавлен compare_runs.py для сравнения JUnit XML, проверка пустых сценариев в steps.py, правила подбора контрагентов (va_identity.py), единый executor.py с защитой доверия и автоподхватом сессии приложения 1Yes.',
+    '1c-customization-diff': 'Первая публикация навыка в каталоге федерации: инвентарь доработок конфигурации относительно типовой, оценка влияния нового релиза поставщика и отчёт исполнителя B→C.',
+    '1c-vendor-update': 'Первая публикация навыка в каталоге федерации: пошаговый перенос доработок на новый релиз поставщика в отдельной копии, двусторонняя сверка слияния, контроль ролей и отчёт исполнителя C→R.',
 }
 
 
@@ -70,8 +72,10 @@ def prepare(stage, version):
             unit = f"{AUTHOR}/{name}"
             if (card["id"], card["author"], card["kind"]) != (unit, AUTHOR, "skill"):
                 raise ValueError(f"{template}: card identity mismatch")
-            previous = card["versions"][0]["version"]
-            if tuple(map(int, version.split("."))) <= tuple(map(int, previous.split("."))):
+            reviewed = card.get("versions") or []
+            previous = reviewed[0]["version"]
+            is_initial = len(reviewed) == 1 and "package" not in card and previous == version
+            if not is_initial and tuple(map(int, version.split("."))) <= tuple(map(int, previous.split("."))):
                 raise ValueError(f"{unit}: version must be newer than {previous}")
             source_prefix = Path("skills") / name
             skill = root / source_prefix
@@ -94,7 +98,7 @@ def prepare(stage, version):
                     idx = next(i for i, line in enumerate(lines) if line.startswith("Licensed Work:"))
                 old = re.escape(previous)
                 lines[idx], count = re.subn(rf"(?<![\d.]){old}(?!\.\d|\d)", version, lines[idx], count=1)
-                if not count:
+                if not count and not re.search(rf"(?<![\d.]){re.escape(version)}(?!\.\d|\d)", lines[idx]):
                     raise ValueError(f"{path}: release version {previous} missing")
                 path.write_text("".join(lines), encoding="utf-8")
             if not (skill / "SKILL.md").is_file():
@@ -103,7 +107,7 @@ def prepare(stage, version):
                 "v": 1, "id": unit, "version": version, "author": AUTHOR,
                 "connections": card.get("connections", []), "files": payload(skill),
             })
-            del card["package"]
+            card.pop("package", None)
             write_yaml(root / "cards" / f"{name}.yaml", card)
         root.rename(stage)
 

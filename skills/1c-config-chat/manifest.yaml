@@ -1,14 +1,17 @@
 v: 1
 id: 1yes/1c-config-chat
-version: 0.4.2
+version: 0.5.0
 author: 1yes
 connections: []
 files:
   AGENTS.md: sha256:f6f6fdd2410c718b7d0ce6743216223bf380e37e91b479c3059111566fa68ad1
-  LICENSE: sha256:737ba524ec36794d9c9be6d6f508c1b39ce2bea31151946f95a78d0152d3a718
-  NOTICE: sha256:b7ec11831765ceebd0986ab02ceacb103097407c7d0e06f5f1f934811945ee2a
+  LICENSE: sha256:e6a09eea51deb27c8406f9e3a7d9ff63a57da3a1aa28b595e395903edfd96d93
+  NOTICE: sha256:9c3a3a3cb10de9c454baa39fcfb3fcfb0c8dca220455692747c0bdc1ac12d8d6
   RIDER.md: sha256:6825e26f1edcc1d56a9fc1cb0fce9ebf710d41719e42a70914c8571c48bd3a5d
-  SKILL.md: sha256:064f2792d26c8edec2e7b992cb671e0a3b919080c8bf1bdbe2d0d6ce63ace10a
-  scripts/cfg.py: sha256:34eebceffd418c6e7bc5b3771559e76b9b8252d80b251b031dd04b75d61de67e
-  scripts/cloud_client.py: sha256:facc1f241f95035b8aeb3c470538bdff922211ce901466b0968bb89aa505f49d
-  scripts/executor.py: sha256:5eb011e75bb7746349daa417d642d894b053d25eb5fc94f922759d43ee2e2258
+  SKILL.md: sha256:6bce757c0a4469b0a7cc0d4581b86750063d9d09e9f8068bb07c8e9ada81255a
+  references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
+  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/live-base.md: sha256:e00a49b4c066a7f1af55766914ed21ccbb2a5ee56ef4ae675fc0a0cf67a5cb73
+  scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
+  scripts/cloud_client.py: sha256:65c5855c66fe5c8237f5430463055cc06255f308a7a85d668a04a9af37bb182b
+  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f
