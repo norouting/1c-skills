@@ -42,7 +42,12 @@ rights:
     при явном выборе локальной установки пользователем)
   - GitHub Releases CDN (скачивание бинарника engine — только при явном выборе локальной
     установки пользователем)
-  - https://cloud.1yes.pro (зеркало архива бинарника engine с проверкой SHA256SUMS)
+  - https://cloud.1yes.pro (каталог и зеркало архивов федерации, зеркало бинарника
+    engine с проверкой SHA256SUMS, облачный исполнитель и графы)
+  - https://api.github.com/repos/norouting/1yes-engine (метаданные релиза engine —
+    только при явном выборе локальной установки пользователем)
+  - https://llm.1yes.pro (или ONE_YES_GATEWAY_URL — только при явном вызове agent-setup
+    пользователем)
   models: []
   keeps: локальный клон выгрузки; .1c-project.json без секретов (добавляется в .git/info/exclude);
     реестр доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600); токен
@@ -52,9 +57,13 @@ rights:
     построенный граф, выпущенный токен графа и параметры подключения источника, включая
     переданный для приватного Git токен. Срок хранения зависит от удаления пользователем.
     При явном выборе локальной установки пользователем сохраняется бинарник engine
-    в ~/.local/bin/engine (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe на
-    Windows). Для режима cloud-mcp адаптер без записи читает уже сохранённый токен
+    в ~/.local/bin/engine (или %LOCALAPPDATA%\1yes\bin\engine.exe (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe)
+    на Windows). Для режима cloud-mcp адаптер без записи читает уже сохранённый токен
     ~/.config/1yes/cloud-token.json или активную сессию приложения 1Yes в ~/.config/1yes/bb-session.json.
+    При явном вызове skill install сохраняются скачанные навыки в ~/.agents/skills,
+    ~/.claude/skills, ~/.codex/skills и $BB_DATA_DIR/skills (~/.1yes-bb/skills), а
+    при явном вызове agent-setup — настройки терминальных агентов (~/.claude/settings.json,
+    ~/.codex/config.toml, ~/.config/1yes/agent-env.sh).
   requires:
   - чтение каталога выгрузки
   - запуск python3

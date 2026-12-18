@@ -46,9 +46,6 @@ STANDARD_ENGINE_NAMES = {
     "engine-linux",
     "engine-windows.exe",
 }
-TRUST_STORE_PATH = Path(
-    os.environ.get("OAF_TRUSTED_MANIFESTS_FILE", str(Path.home() / ".config/oaf/trusted-manifests.json"))
-)
 COMPANION_CLOUD_ORIGINS = frozenset({
     frozenset({("https", "cloud.1yes.pro"), ("https", "tools.1yes.pro")}),
 })
@@ -220,6 +217,7 @@ def _standard_bin_dirs() -> list[Path]:
     if local_app:
         dirs.append(Path(local_app) / "Programs" / "1yes")
         dirs.append(Path(local_app) / "1yes" / "bin")
+        dirs.append(Path(local_app) / "Microsoft" / "WindowsApps")
     out: list[Path] = []
     for d in dirs:
         try:
@@ -939,6 +937,92 @@ def _build_http_opener(*extra_handlers: Any) -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(urllib.request.ProxyHandler(_valid_http_proxies()), *extra_handlers)
 
 
+def _has_socks_proxy() -> bool:
+    for scheme, val in urllib.request.getproxies().items():
+        key = str(scheme).lower()
+        if key == "no":
+            continue
+        low = str(val or "").strip().lower()
+        if not low:
+            continue
+        if key.startswith("socks") or low.startswith(("socks://", "socks4://", "socks4a://", "socks5://", "socks5h://")):
+            return True
+    return False
+
+
+def _curl_mcp_post(url: str, headers: dict[str, str], body: bytes, timeout: int) -> tuple[int, str]:
+    curl_bin = shutil.which("curl")
+    if not curl_bin:
+        raise urllib.error.URLError("curl не найден")
+    if any(ch in url for ch in ("\r", "\n", "\x00")):
+        raise urllib.error.URLError("недопустимый URL для curl")
+    with tempfile.TemporaryDirectory(prefix="1yes-mcp-curl-") as td:
+        tmp = Path(td)
+        cfg_path = tmp / "curl.cfg"
+        body_path = tmp / "body.bin"
+        cfg_lines = [f"url = {json.dumps(url)}"]
+        for hk, hv in headers.items():
+            line = f"{hk}: {hv}"
+            if any(ch in line for ch in ("\r", "\n", "\x00")):
+                raise urllib.error.URLError(f"недопустимый заголовок для curl: {hk}")
+            cfg_lines.append(f"header = {json.dumps(line)}")
+        fd = os.open(cfg_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(cfg_lines) + "\n")
+        proc = subprocess.run(
+            [
+                curl_bin,
+                "-sS",
+                "--max-time",
+                str(int(timeout)),
+                "-X",
+                "POST",
+                "-o",
+                str(body_path),
+                "-w",
+                "%{http_code}",
+                "-K",
+                str(cfg_path),
+                "--data-binary",
+                "@-",
+            ],
+            input=body,
+            capture_output=True,
+            env=os.environ.copy(),
+            timeout=int(timeout) + 10,
+        )
+        if proc.returncode != 0:
+            detail = proc.stderr.decode("utf-8", errors="replace").strip() or f"код выхода {proc.returncode}"
+            raise urllib.error.URLError(detail)
+        code_raw = proc.stdout.decode("ascii", errors="replace").strip()
+        try:
+            status = int(code_raw)
+        except ValueError as exc:
+            raise urllib.error.URLError(f"некорректный HTTP-код curl: {code_raw!r}") from exc
+        raw = body_path.read_text(encoding="utf-8", errors="replace") if body_path.is_file() else ""
+        return status, raw
+
+
+def _mcp_http_error(code: int, body: str) -> AdapterError:
+    if code in (401, 403):
+        return AdapterError(
+            EXIT_UNAVAILABLE,
+            "executor_unavailable",
+            f"удалённый MCP отклонил доступ ({code}): {body}",
+        )
+    if code == 402:
+        return AdapterError(
+            EXIT_UNAVAILABLE,
+            "insufficient_balance",
+            f"недостаточно средств у облачного MCP (402): {body}",
+        )
+    return AdapterError(
+        EXIT_UNAVAILABLE,
+        "executor_unavailable",
+        f"ошибка HTTP {code} от удалённого MCP: {body}",
+    )
+
+
 def _mcp_http_call(
     url: str,
     token: str,
@@ -964,9 +1048,10 @@ def _mcp_http_call(
         headers["Authorization"] = f"Bearer {token}"
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
+    payload = json.dumps(req, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
         target,
-        data=json.dumps(req, ensure_ascii=False).encode("utf-8"),
+        data=payload,
         headers=headers,
         method="POST",
     )
@@ -975,29 +1060,27 @@ def _mcp_http_call(
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace").strip()
-        if exc.code in (401, 403):
+        raise _mcp_http_error(exc.code, body) from exc
+    except (urllib.error.URLError, OSError) as exc:
+        if _has_socks_proxy() and shutil.which("curl"):
+            try:
+                status, raw = _curl_mcp_post(target, headers, payload, timeout=180)
+            except (urllib.error.URLError, OSError, subprocess.SubprocessError) as curl_exc:
+                reason = getattr(curl_exc, "reason", None) or str(curl_exc)
+                raise AdapterError(
+                    EXIT_UNAVAILABLE,
+                    "executor_unavailable",
+                    f"удалённый MCP недоступен ({target}): {reason}",
+                ) from curl_exc
+            if status >= 400:
+                raise _mcp_http_error(status, raw.strip())
+        else:
+            reason = getattr(exc, "reason", None) or str(exc)
             raise AdapterError(
                 EXIT_UNAVAILABLE,
                 "executor_unavailable",
-                f"удалённый MCP отклонил доступ ({exc.code}): {body}",
+                f"удалённый MCP недоступен ({target}): {reason}",
             ) from exc
-        if exc.code == 402:
-            raise AdapterError(
-                EXIT_UNAVAILABLE,
-                "insufficient_balance",
-                f"недостаточно средств у облачного MCP (402): {body}",
-            ) from exc
-        raise AdapterError(
-            EXIT_UNAVAILABLE,
-            "executor_unavailable",
-            f"ошибка HTTP {exc.code} от удалённого MCP: {body}",
-        ) from exc
-    except urllib.error.URLError as exc:
-        raise AdapterError(
-            EXIT_UNAVAILABLE,
-            "executor_unavailable",
-            f"удалённый MCP недоступен ({target}): {exc.reason}",
-        ) from exc
     try:
         return _parse_json_or_sse(raw)
     except json.JSONDecodeError as exc:

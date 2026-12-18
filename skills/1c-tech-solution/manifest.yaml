@@ -12,11 +12,11 @@ files:
   modes/simple/clarify.md: sha256:83cf02d614a9f8c1d411690eb2dad32d7e784f278c1cf12b74a4f64eb7333ca2
   modes/simple/solve.md: sha256:75568ec1c3f54aa4bc1a9f59e9734b05698b5b9c0e8106a647c69912f0e2d4b7
   references/config-source.md: sha256:831a18c06cec82ab7df85bba90b808ce1cc278c6b11a31b445eb4dd3de88fefb
-  references/executor.md: sha256:de48046179084b7374f13126c798c9258ad4e3bbeb248d0dcbd19854515c33ac
+  references/executor.md: sha256:c9af2e94faf040bf1651980ae017389b78a84f9671b80284877c054d4a01886e
   references/live-base.md: sha256:e00a49b4c066a7f1af55766914ed21ccbb2a5ee56ef4ae675fc0a0cf67a5cb73
   scripts/cfg.py: sha256:fe355ebebdabec512f38017f382f717d3f75ca7433a0dca973fcec8efa578823
   scripts/evidence_markup.py: sha256:f7683c27af11a55f1782d9d7b2e047fe5dc47c3e766c77881dde141a6bf55503
-  scripts/executor.py: sha256:85e1bad41111ae4a80332517789b272fcda3aca22e75d7177c8f979b935e065f
+  scripts/executor.py: sha256:49f7cf8c55bf462685088add1a6c96dfae97e5d12e5c274e469e94e87d1ddebe
   scripts/task.py: sha256:9ff13f8becbcbb6bb8e12816bd8cdf13bbf6e3e5195361943adcf799cee25128
   selfcheck/fix.md: sha256:642f0ea0eea084ef8bdac1d8ff51b540cb065f275260a9011fd01838cebeec12
   selfcheck/scout.md: sha256:4ada1b843429e05dbc274e978b675bda0c0be87f1da611201b9a47820ec6785c

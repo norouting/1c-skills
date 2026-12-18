@@ -42,8 +42,8 @@ rights:
     доверенных манифестов ~/.config/1yes/trusted-manifests.json (0600, при использовании
     executor.py); для cloud-mcp адаптер читает без записи уже сохранённый токен ~/.config/1yes/cloud-token.json
     или активную сессию ~/.config/1yes/bb-session.json. При явном выборе локальной
-    установки сохраняется бинарник engine в ~/.local/bin/engine (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe
-    на Windows).
+    установки сохраняется бинарник engine в ~/.local/bin/engine (или %LOCALAPPDATA%\1yes\bin\engine.exe
+    / %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe на Windows).
   requires:
   - чтение выгрузок
   - запись отчёта

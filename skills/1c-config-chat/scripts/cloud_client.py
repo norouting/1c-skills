@@ -200,6 +200,7 @@ def _curl_download_bytes(url: str, timeout: int, max_bytes: int) -> bytes:
             str(int(timeout)),
             "--max-filesize",
             str(int(max_bytes)),
+            "--",
             url,
         ],
         capture_output=True,
@@ -213,6 +214,88 @@ def _curl_download_bytes(url: str, timeout: int, max_bytes: int) -> bytes:
     if len(data) > max_bytes:
         raise RuntimeError(f"Файл по адресу {url} превышает допустимый размер ({max_bytes // (1024 * 1024)} МБ)")
     return data
+
+
+def _parse_curl_headers(raw_headers: str) -> dict[str, str]:
+    blocks = [blk.strip() for blk in re.split(r"\r?\n\r?\n", raw_headers) if ":" in blk]
+    if not blocks:
+        return {}
+    out: dict[str, str] = {}
+    for line in blocks[-1].splitlines():
+        if ":" not in line or line.startswith("HTTP/"):
+            continue
+        key, val = line.split(":", 1)
+        out[key.strip().lower()] = val.strip()
+    return out
+
+
+def _curl_http_json(
+    url: str,
+    *,
+    method: str,
+    data: bytes | None,
+    headers: dict[str, str],
+    timeout: int,
+) -> tuple[int, dict[str, str], Any]:
+    curl_bin = shutil.which("curl")
+    if not curl_bin:
+        raise urllib.error.URLError("curl не найден")
+    if any(ch in url for ch in ("\r", "\n", "\x00")):
+        raise ValueError("Недопустимый URL для curl")
+    with tempfile.TemporaryDirectory(prefix="1yes-curl-") as td:
+        tmp = Path(td)
+        cfg_path = tmp / "curl.cfg"
+        hdr_path = tmp / "headers.txt"
+        body_path = tmp / "body.bin"
+        cfg_lines = [f"url = {json.dumps(url)}"]
+        for hk, hv in headers.items():
+            line = f"{hk}: {hv}"
+            if any(ch in line for ch in ("\r", "\n", "\x00")):
+                raise ValueError(f"Недопустимый заголовок для curl: {hk}")
+            cfg_lines.append(f"header = {json.dumps(line)}")
+        fd = os.open(cfg_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(cfg_lines) + "\n")
+        cmd = [
+            curl_bin,
+            "-sS",
+            "--max-time",
+            str(int(timeout)),
+            "-X",
+            method,
+            "-D",
+            str(hdr_path),
+            "-o",
+            str(body_path),
+            "-w",
+            "%{http_code}",
+            "-K",
+            str(cfg_path),
+        ]
+        if data is not None:
+            cmd.extend(["--data-binary", "@-"])
+        proc = subprocess.run(
+            cmd,
+            input=data,
+            capture_output=True,
+            env=os.environ.copy(),
+            timeout=int(timeout) + 10,
+        )
+        if proc.returncode != 0:
+            detail = proc.stderr.decode("utf-8", errors="replace").strip() or f"код выхода {proc.returncode}"
+            raise urllib.error.URLError(detail)
+        code_raw = proc.stdout.decode("ascii", errors="replace").strip()
+        try:
+            status = int(code_raw)
+        except ValueError as exc:
+            raise urllib.error.URLError(f"некорректный HTTP-код curl: {code_raw!r}") from exc
+        hdrs = _parse_curl_headers(hdr_path.read_text(encoding="utf-8", errors="replace")) if hdr_path.is_file() else {}
+        raw = body_path.read_bytes() if body_path.is_file() else b""
+    try:
+        return status, hdrs, json.loads(raw.decode("utf-8"))
+    except ValueError:
+        text = raw.decode("utf-8", errors="replace")
+        return status, hdrs, ({"error": text} if status >= 400 else text)
 
 
 def http_json(
@@ -250,6 +333,16 @@ def http_json(
         except ValueError:
             parsed = {"error": raw.decode("utf-8", errors="replace")}
         return e.code, hdrs, parsed
+    except (urllib.error.URLError, OSError):
+        if _has_socks_proxy() and shutil.which("curl"):
+            return _curl_http_json(
+                url,
+                method=method,
+                data=data,
+                headers=headers,
+                timeout=timeout,
+            )
+        raise
 
 
 def _resolve_token_with_source(base: str) -> tuple[str | None, str | None, str | None, str]:
@@ -1422,7 +1515,7 @@ def main() -> None:
                 res = _install_federation_unit(base, args.unit, target=args.target)
                 print(json.dumps(res, ensure_ascii=False, indent=2))
                 sys.exit(0)
-            except (KeyError, RuntimeError, urllib.error.URLError) as exc:
+            except (KeyError, RuntimeError, OSError, tarfile.TarError) as exc:
                 print(f"Ошибка установки: {exc}", file=sys.stderr)
                 sys.exit(1)
 

@@ -45,9 +45,10 @@ rights:
     в рабочей папке пользователя, пока он её не удалит, и реестр доверенных манифестов
     ~/.config/1yes/trusted-manifests.json (0600, при использовании executor.py). Подключённый
     исполнитель может кэшировать факты объекта. При явном выборе локальной установки
-    пользователем сохраняется бинарник engine в ~/.local/bin/engine (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe
-    на Windows). Для режима cloud-mcp адаптер без записи читает уже сохранённый токен
-    ~/.config/1yes/cloud-token.json или активную сессию приложения 1Yes в ~/.config/1yes/bb-session.json.
+    пользователем сохраняется бинарник engine в ~/.local/bin/engine (или %LOCALAPPDATA%\1yes\bin\engine.exe
+    (или %LOCALAPPDATA%\Microsoft\WindowsApps\engine.exe) на Windows). Для режима
+    cloud-mcp адаптер без записи читает уже сохранённый токен ~/.config/1yes/cloud-token.json
+    или активную сессию приложения 1Yes в ~/.config/1yes/bb-session.json.
   requires:
   - чтение каталога выгрузки
   - запись в рабочую папку

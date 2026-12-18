@@ -21,19 +21,13 @@
 engine version
 ```
 
-Если `engine` не найден, получи **явное согласие пользователя** на скачивание бинарника из релиза [`norouting/1yes-engine`](https://github.com/norouting/1yes-engine/releases/latest) (`engine-macos`, `engine-linux`, `engine-windows.exe`) со сверкой `SHA256SUMS`. Проще всего (поддерживает российское зеркало с проверкой SHA-256) через входящий в комплект клиент или `1yes`:
-
-```bash
-python3 <папка навыка>/scripts/cloud_client.py engine-install   # или: 1yes engine-install
-```
-
-Либо вручную в изолированном временном каталоге:
+Если `engine` не найден, получи **явное согласие пользователя** на скачивание бинарника из релиза [`norouting/1yes-engine`](https://github.com/norouting/1yes-engine/releases/latest) (`engine-macos`, `engine-linux`, `engine-windows.exe`) со сверкой `SHA256SUMS`. Если есть терминальный CLI `1yes`, запусти `1yes engine-install`, либо (если установлен `1c-config-chat`) `python3 <папка 1c-config-chat>/scripts/cloud_client.py engine-install` (поддерживает российское зеркало с проверкой SHA-256). Иначе установи вручную в изолированном временном каталоге:
 
 ### macOS и Linux
 
 ```bash
 ASSET="engine-macos"   # для Linux: ASSET="engine-linux"
-BASE="https://github.com/norouting/1yes-engine/releases/latest/download"
+BASE="https://github.com/norouting/1yes-engine/releases/latest/download"  # в РФ без VPN: https://cloud.1yes.pro/cloud/v1/engine/releases/latest
 TMP="$(mktemp -d)"
 
 curl -fsSL "$BASE/$ASSET" -o "$TMP/$ASSET"
@@ -50,7 +44,7 @@ rm -rf "$TMP"
 ### Windows (PowerShell)
 
 ```powershell
-$base = "https://github.com/norouting/1yes-engine/releases/latest/download"
+$base = "https://github.com/norouting/1yes-engine/releases/latest/download"  # в РФ без VPN: https://cloud.1yes.pro/cloud/v1/engine/releases/latest
 $tmp  = Join-Path $env:TEMP ("1yes-engine-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 $bin  = Join-Path $tmp "engine-windows.exe"
@@ -62,10 +56,11 @@ $expected = ((Get-Content $sums | Where-Object { $_ -match '\s+engine-windows\.e
 $actual   = (Get-FileHash $bin -Algorithm SHA256).Hash.ToLower()
 if (-not $expected -or $actual -ne $expected) { Remove-Item -Recurse -Force $tmp; throw "SHA-256 mismatch" }
 
-$dir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+$dir = Join-Path $env:LOCALAPPDATA "1yes\bin"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Move-Item -Force $bin (Join-Path $dir "engine.exe")
 Remove-Item -Recurse -Force $tmp
-engine version
+& (Join-Path $dir "engine.exe") version
 ```
 
 ## Порядок подключения
